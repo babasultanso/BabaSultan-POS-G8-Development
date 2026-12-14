@@ -43,3 +43,23 @@ The Somali and English variants remain present. The old corrupted Arabic questio
 ## Decision
 
 **Static source checks PASS. Phase 4 overall remains PARTIAL and is not approved for operational use.** Complete the real-browser matrix and capture post-fix evidence before marking visual acceptance complete.
+
+
+## Additional follow-up finding
+
+### F4-UI-01 — Cart remains editable while a pending sale recovery is active
+
+**Status: OBSERVED IN SOURCE — NOT CHANGED**
+
+In `renderProducts()`, product buttons are disabled when `pendingSale` exists. However, `renderCart()` creates quantity inputs and remove buttons without disabling them or checking `pendingSale`. During recovery, a cashier can therefore change the visible cart while the recovery operation continues using the persisted `pendingSale.orderPayload`.
+
+This can make the visible cart disagree with the operation being restored. The safe correction likely belongs with the G8.20 recovery-state UX and must be reviewed against the idempotent recovery contract. It was deliberately **not changed** in this UI-only follow-up, because G8.20 is still PARTIAL/BLOCKED and recovery logic is protected from incidental edits.
+
+**Required owner/engineering decision:** decide whether to lock quantity/remove controls while recovery is pending, and add a regression test proving the persisted order payload cannot be visually confused with an editable cart. Do not clear, replace, or regenerate the pending operation key as part of a UI fix.
+
+## Browser automation availability check
+
+- The repository root has no `.github/workflows` directory on the reviewed branch.
+- GitHub Actions query for `ui-development` returned zero workflow runs.
+- A local Chromium executable is present in the isolated review runtime, but the repository could not be cloned into that runtime because outbound DNS resolution for `github.com` failed. No local copy of the exact branch source or its synthetic server fixture was available to load.
+- Therefore no new real-browser screenshots, viewport measurements, interaction results, or print previews were produced in this follow-up. The Phase 4 browser matrix remains PARTIAL; no browser pass is claimed.
