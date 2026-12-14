@@ -1,6 +1,6 @@
 # G8 Phase 4 — Follow-up Static Review
 
-**Result: STATIC CHECKS PASS; VISUAL ACCEPTANCE REMAINS PARTIAL**
+**Result: RECOVERY CART LOCK PATCH COMMITTED; STATIC TEST EXECUTION AND VISUAL ACCEPTANCE REMAIN PARTIAL**
 
 ## Scope and source
 
@@ -49,13 +49,15 @@ The Somali and English variants remain present. The old corrupted Arabic questio
 
 ### F4-UI-01 — Cart remains editable while a pending sale recovery is active
 
-**Status: OBSERVED IN SOURCE — NOT CHANGED**
+**Status: PATCH COMMITTED — EXECUTION PENDING**
 
-In `renderProducts()`, product buttons are disabled when `pendingSale` exists. However, `renderCart()` creates quantity inputs and remove buttons without disabling them or checking `pendingSale`. During recovery, a cashier can therefore change the visible cart while the recovery operation continues using the persisted `pendingSale.orderPayload`.
+The recovery UI now disables each cart quantity input and remove button whenever `pendingSale` exists. Their event handlers also return immediately while recovery is pending, preventing stale or programmatically dispatched UI events from mutating the in-memory cart. The existing product-add buttons remain disabled as before.
 
-This can make the visible cart disagree with the operation being restored. The safe correction likely belongs with the G8.20 recovery-state UX and must be reviewed against the idempotent recovery contract. It was deliberately **not changed** in this UI-only follow-up, because G8.20 is still PARTIAL/BLOCKED and recovery logic is protected from incidental edits.
+The patch is limited to the cart rendering and its event handlers in `test/POS.html`. It does not modify `pendingSale.orderPayload`, order/payment idempotency keys, API calls, recovery sequencing, or server-side behavior.
 
-**Required owner/engineering decision:** decide whether to lock quantity/remove controls while recovery is pending, and add a regression test proving the persisted order payload cannot be visually confused with an editable cart. Do not clear, replace, or regenerate the pending operation key as part of a UI fix.
+A regression assertion was added to `engineering/g8/test_transaction_ui.cjs`: after reloading with a persisted pending sale, it checks that quantity/remove controls are disabled, simulates direct handler calls, and asserts both the persisted payload and visible cart remain unchanged before recovery is resumed.
+
+**Execution status:** the updated Node test has not yet been executed in this environment. The isolated runtime cannot resolve `github.com` to retrieve a working checkout, so this commit is not represented as test-PASS. Run `node engineering/g8/test_transaction_ui.cjs` from a fresh checkout of `ui-development` and verify the result before accepting the regression fix. The patch does not clear, replace, or regenerate any pending operation key.
 
 ## Browser automation availability check
 
