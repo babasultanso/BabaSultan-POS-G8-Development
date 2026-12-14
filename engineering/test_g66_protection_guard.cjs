@@ -1,0 +1,17 @@
+const fs=require('fs'),assert=require('assert');
+const html=fs.readFileSync('SyncCenter.html','utf8');
+const line=html.split('\n').find(x=>x.startsWith('function requireProtectedImport('));
+assert(line,'protection guard missing');
+const fn=new Function('nodes',line+';return requireProtectedImport;')((doc,tag)=>doc[tag]||[]);
+const el=(attr)=>({getAttribute:k=>attr[k]??null});
+const book={workbookProtection:[el({lockStructure:'1'})]};
+const sheet={sheetProtection:[el({sheet:'1'})]};
+assert.equal(fn(book,{Payroll:{doc:sheet},Payments:{doc:sheet}}),true);
+assert.throws(()=>fn({}, {Payroll:{doc:sheet}}),/غير محمية/);
+assert.throws(()=>fn(book,{Payroll:{doc:{}}}),/ورقة غير محمية/);
+assert.throws(()=>fn({workbookProtection:[el({lockStructure:'0'})]},{Payroll:{doc:sheet}}),/غير محمية/);
+assert(html.includes('requireProtectedImport(book,parts);let pr=parts.Payroll.doc'));
+assert(html.includes('requireProtectedImport(book,parts);let ev=parts.V31Events.doc'));
+assert(html.includes("v[7]='معلق';writeRow(pa,r,v)"));
+assert(html.includes("putCell(pr,r,'L','معلق'"));
+console.log('G6.6 guard: 8 assertions PASS; protected structure/sheets required, draft status enforced');

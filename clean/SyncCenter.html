@@ -1,0 +1,510 @@
+<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Baba Sultan | Sync Center | Simple — TEST ONLY</title><style>
+:root{--navy:#14253d;--teal:#176f82;--ink:#21364d;--line:#dce5ed;--gold:#f3b54e}*{box-sizing:border-box}body{margin:0;background:#f3f6fa;font:15px/1.65 system-ui,Tahoma,sans-serif;color:var(--ink)}header{padding:24px 5%;background:var(--navy);color:#fff}header h1{margin:0;font-size:27px}header p{margin:3px 0;color:#d5e3ed}main{max-width:1180px;margin:20px auto;padding:0 16px}.card{background:white;border:1px solid var(--line);border-radius:14px;padding:20px;margin:14px 0}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(245px,1fr));gap:12px}.field{border:1px solid var(--line);padding:12px;border-radius:9px}.field label{display:block;font-weight:700}input[type=file]{width:100%;margin:10px 0;font-size:13px}button{border:0;border-radius:8px;background:var(--teal);color:#fff;padding:11px 16px;font-weight:700;cursor:pointer;font-size:14px;margin:3px}button:disabled{background:#adb7c2;cursor:not-allowed}.notice{border-right:4px solid var(--gold);background:#fff6e2;padding:12px;border-radius:8px}.bad{color:#9b2929}.good{color:#087f58}.stat{background:#f4f8fb;border-radius:9px;padding:12px}.stat b{font-size:25px;display:block;direction:ltr;text-align:right}.scroll{overflow:auto;max-height:420px}table{border-collapse:collapse;width:100%;font-size:13px}th,td{padding:9px;border-bottom:1px solid #e2e9f0;text-align:right;white-space:nowrap}th{background:#e8f1f5;position:sticky;top:0}h2{margin:0 0 10px;font-size:20px}small{color:#64748b}code{direction:ltr;unicode-bidi:embed}footer{text-align:center;padding:20px;color:#64748b}</style></head><body>
+<header><h1>BABA SULTAN · Sync Center | Simple</h1><p>إصدار مبسط — ثلاثة مصادر أساسية، وإنشاء نسخة Excel محلية للمراجعة. لا اتصال سحابي.</p></header><main><div class="notice">لا يُعدّل الملف الأصلي أو حساب OneDrive. يمكن إنشاء نسخة محلية جديدة للمراجعة فقط. حمّل نسخًا حديثة من الملفات قبل كل مراجعة. لا تنقل بيانات DEMO إلى العمل الفعلي، ولا تعتمد راتبًا أو تحويلًا من هذه الأداة.</div>
+<section class="card"><h2>1 — اختيار المصادر</h2><div class="grid">
+<div class="field"><label>V8 المطعم (إلزامي)</label><input type="file" id="v8" accept=".xlsx"></div>
+<div class="field"><label>Payroll Master (إلزامي)</label><input type="file" id="payroll" accept=".xlsx"></div>
+<div class="field"><label>Sync Events JSON (ليس PRIVATE Backup)</label><input type="file" id="events" accept=".json"></div></div><details><summary>ملفات قديمة اختيارية — لا يلزم فتحها يوميًا</summary><div class="grid"><div class="field"><label>Payment Entry (اختياري)</label><input type="file" id="payment" accept=".xlsx"></div><div class="field"><label>Chronological (اختياري)</label><input type="file" id="chron" accept=".xlsx"></div><div class="field"><label>FEFO G6 (اختياري)</label><input type="file" id="history" accept=".xlsx"></div></div></details><p><button id="run">فحص ومزامنة المسودات</button> <button id="report" disabled>تنزيل تقرير JSON</button></p><div id="status" role="status">بانتظار الملفات.</div></section>
+<section class="card"><h2>2 — نتيجة الفحص</h2><div class="grid" id="stats"></div><div class="scroll"><table><thead><tr><th>المسار</th><th>المعرف</th><th>القرار</th><th>السبب</th></tr></thead><tbody id="results"></tbody></table></div></section>
+<section class="card"><h2>3 — تصدير المسودات</h2><p>تُنقل الأعمدة الموضحة فقط إلى صفوف جديدة خالية (لصق قيم)، بعد مراجعة المعرفات في النسخة الأحدث. جميع المسودات غير معتمدة. لا تنقل رؤوس CSV إلى جدول البيانات. احتفظ بتقرير JSON والبصمات.</p><div id="exports"></div><div class="card"><h3>ملخص يومي V3.1 — للمراجعة فقط</h3><p>الراحة الصريحة منفصلة عن وقت خارج الدوام. اليوم ينسب إلى بداية الوردية. لا استيراد أو اعتماد تلقائي.</p><button id="dailyCsv" disabled>CSV ملخص العمل والراحة</button><div class="scroll"><table><thead><tr><th>الموظف</th><th>اليوم</th><th>العمل (س)</th><th>مجموع التوقف (س)</th><th>استراحة (س)</th><th>حمام (س)</th><th>مهمة عمل (س)</th><th>أخرى (س)</th><th>غير مصنف (س)</th><th>خارج الدوام (س)</th><th>الفترات</th><th>التأخير (د)</th><th>الخروج المبكر (د)</th><th>تجاوز الراحة (د)</th><th>إضافي مرشح (س)</th><th>المراجعة</th></tr></thead><tbody id="dailyRows"></tbody></table></div></div><p><small>تكرار تنزيل المسودة لا يعني ترحيلها؛ أعد تنزيل ملفات الوجهة بعد كل إدخال وأعد الفحص. لا تستخدم ملفات قديمة في جلستين متزامنتين.</small></p></section>
+<section class="card"><h2>4 — دفعات الحضور اللاحقة V3.2</h2><p>استخدم Payroll Master من هذه الحزمة. ارفع لقطة آخر مراجعة إن وجدت. لا تعتبر اللقطة إثبات ترحيل. كل المسودات TEST ONLY.</p><div class="field"><label>لقطة المراجعة السابقة V32 (اختيارية لأول تشغيل)</label><input id="prior32" type="file" accept=".json"></div><p><button id="run32" disabled>فحص الدفعة الجديدة</button><button id="snap32" disabled>تنزيل لقطة المراجعة</button><button id="tsv32" disabled>تنزيل جدول Excel للمراجعة TSV</button></p><div class="notice" id="batch32status">شغّل الفحص العام أولًا.</div><p id="capacityG6" role="status">السعة: تُفحص بعد فحص الدفعة.</p><small>لقطة المراجعة ليست إثبات استيراد. اليوم الذي سبق عرضه ولم يُستورد يظل قابلاً للتنزيل إذا لم تتغير أدلته.</small><div class="scroll"><table><thead><tr><th>الموظف</th><th>التاريخ</th><th>الحالة</th><th>السبب</th><th>العمل (س)</th></tr></thead><tbody id="batch32rows"></tbody></table></div><p>ملف TSV يتضمن صيغ مراجعة تجريبية فقط. افتحه كنص وانسخ كامل الجدول إلى A1 في ورقة جديدة فارغة، وليس Payroll أو Payments. المبلغ اليومي للساعة معاينة فقط؛ اجمع الساعات بدقة ثم قرّب مبلغ الفترة مرة واحدة. لا تعتمد يومًا مدفوعًا أو راتبًا شهريًا من هذا الجدول.</p></section><section class="card"><h2>5 — الإغلاق</h2><p>تحتاج سياسة الخصومات والسلف إلى اعتماد المحاسب. الدفعات الفعلية المثبتة سابقًا لا تُحذف إذا ظهرت مشكلة في كشف الراتب. الجرد التاريخي يحتاج أدلة وقت وتسلسل حقيقية؛ لا يُنشئ المركز أدلة بأثر رجعي. الصلاحيات والتحرير المتزامن والربط المباشر بـ OneDrive خارج نطاق هذا الإصدار.</p></section></main><footer>TEST ONLY · V8 + Payroll + Attendance + Payment Entry · لا ترحيل تلقائي</footer>
+<section class="card"><h2>5 — إنشاء النسخة المحدثة</h2><p>بعد الفحص وتجميع الدفعة، نزّل نسخة الرواتب المحدثة. عند توفر رواتب/دفعات مؤهلة، نزّل نسخة V8 بمسودات معلقة فقط. الأجزاء المعتمدة التي تغطي الشهر كاملًا تُجمع في كشف واحد؛ احفظ تقرير JSON الذي يحتوي على monthlyLinks لإثبات الربط. لا تستبدل الأصل قبل فتح النسخة والتحقق.</p><button id="copyPayroll" disabled>تنزيل Payroll محدث</button> <button id="copyV8" disabled>تنزيل V8 بمسودات</button><div class="notice" id="copyStatus" role="status">لا توجد عملية بعد.</div></section>
+<section class="card" id="posPanel"><h2>G7.2 — POS → V8 FEFO · مراجعة / Review / Dib u eegis</h2><p>ادخل عبر الواجهة الرئيسية، واختر أحدث ملف V8 محمي. تُنشأ نسخة مراجعة للطلبات وبنود البيع والتحضير وصرف الدفعات. تُسجل LotIssues بحالة معلقة، وتُترك قرارات FEFO واسم المراجع فارغة للمراجعة البشرية. لا اعتماد أو ترحيل نهائي للمخزون أو المحاسبة.</p><input type="file" id="posV8" accept=".xlsx"><button id="posLoad">إنشاء لقطة POS وفحصها</button><button id="posCopy" disabled>تنزيل نسخة V8 للمراجعة</button><div class="notice" id="posStatus" role="status">بانتظار ملف V8.</div><p><a href="BabaSultan_Home.html">Home / الرئيسية</a></p></section><script>
+'use strict';
+const $=id=>document.getElementById(id), DAY=86400000, epoch=25569, txt=v=>String(v??'').trim(), num=v=>txt(v)!==''&&Number.isFinite(Number(v))?Number(v):NaN, eq=(a,b)=>Number.isFinite(num(a))&&Number.isFinite(num(b))&&Math.abs(num(a)-num(b))<0.000001, cents=v=>Math.round(num(v)*100), testId=v=>/(^|[-_\s])(TEST|DEMO)([-_\s]|$)|تجريب|اختبار|example/i.test(txt(v));
+const REASONS={REST:'استراحة عادية / وجبة',RESTROOM:'حمام',WORK_TASK:'مهمة عمل',OTHER:'سبب آخر',UNSPECIFIED:'غير مصنف (قديم)'};
+const reasonCode=e=>e.breakReason==null?'UNSPECIFIED':e.breakReason;
+const validReason=e=>['BREAK_START','BREAK_END'].includes(e.action)?Object.hasOwn(REASONS,reasonCode(e)):e.breakReason==null;
+const ATT_NEXT={OUT:['IN'],IN:['BREAK_START','OUT'],BREAK_START:['BREAK_END'],BREAK_END:['BREAK_START','OUT']};
+const attNext=(last,action)=>(ATT_NEXT[last||'OUT']||[]).includes(action);
+const attHours=ms=>ms/3600000;
+// Work date is local date of shift start. Separate sessions starting on same day are grouped.
+function aggregateAttendance(events,maxHours=24){
+ const active=new Map(),groups=new Map(),ids=new Set(),issues=[];let prev=-Infinity;
+ const key=(id,day)=>JSON.stringify([id,day]);
+ function group(e){let k=key(e.employeeId,e.date);if(!groups.has(k))groups.set(k,{employeeId:e.employeeId,date:e.date,shift:e.shift,schedule:e.schedule,plannedEnd:e.plannedEnd??null,breakLimit:e.breakLimit??null,normalHours:e.normalHours??null,first:Date.parse(e.utc),last:null,workMs:0,breakMs:0,reasonMs:{REST:0,RESTROOM:0,WORK_TASK:0,OTHER:0,UNSPECIFIED:0},pauseDetails:[],gapMs:0,sessions:0,breaks:0,ids:[],flags:[],open:false});return groups.get(k)}
+ const flag=(g,x)=>{if(!g.flags.includes(x))g.flags.push(x)};
+ for(const e of events){if(e.kind!=='attendance')continue;let t=Date.parse(e.utc),id=e.employeeId;
+ if(!e.id||ids.has(e.id)||!id||!Number.isFinite(t)||t<prev||!e.date||!e.shift||!e.schedule){issues.push('INVALID_EVENT '+(e.id||''));continue}ids.add(e.id);prev=t;
+ let s=active.get(id);if(!validReason(e)||(e.action==='BREAK_END'&&s?.reason!==reasonCode(e))){issues.push('INVALID_REASON '+e.id);if(s)flag(s.g,'INVALID_REASON');continue}if(!attNext(s?.action,e.action)){issues.push('INVALID_TRANSITION '+e.id);if(s)flag(s.g,'INVALID_TRANSITION');continue}
+ if(e.action==='IN'){let g=group(e);if(g.last!==null)g.gapMs+=t-g.last;if(g.shift!==e.shift||g.schedule!==e.schedule||(e.plannedEnd??null)!==g.plannedEnd||(e.breakLimit??null)!==g.breakLimit||(e.normalHours??null)!==g.normalHours)flag(g,'SHIFT_CHANGED');g.sessions++;g.ids.push(e.id);g.open=true;active.set(id,{g,start:t,last:t,action:'IN'});continue}
+ let g=s.g,delta=t-s.last;g.ids.push(e.id);if(e.shift!==g.shift||e.schedule!==g.schedule||(e.plannedEnd??null)!==g.plannedEnd||(e.breakLimit??null)!==g.breakLimit||(e.normalHours??null)!==g.normalHours)flag(g,'SHIFT_CHANGED');if(delta<0)flag(g,'INVALID_TIME');
+ if(e.action==='BREAK_START'){g.workMs+=delta;s.action=e.action;s.reason=reasonCode(e);s.pauseStart=e.id;g.breaks++}else if(e.action==='BREAK_END'){g.breakMs+=delta;g.reasonMs[s.reason]+=delta;g.pauseDetails.push({reason:s.reason,startId:s.pauseStart,endId:e.id,start:s.last,end:t,ms:delta});if(['UNSPECIFIED','WORK_TASK','OTHER'].includes(s.reason))flag(g,'REASON_REVIEW');s.action=e.action;if(delta<=0)flag(g,'ZERO_BREAK')}else{g.workMs+=delta;g.last=t;g.open=false;if(t<=s.start)flag(g,'ZERO_SESSION');active.delete(id)}s.last=t;
+ }
+ for(const s of active.values()){flag(s.g,s.action==='BREAK_START'?'OPEN_BREAK':'OPEN_SHIFT')}
+ const rows=[...groups.values()].sort((a,b)=>a.first-b.first||a.employeeId.localeCompare(b.employeeId)).map(g=>{let span=g.open||g.last===null?null:g.last-g.first;if(g.gapMs>0)flag(g,'GAP_REVIEW');if(span!==null&&(span>=86400000||span>maxHours*3600000))flag(g,'MAX_SPAN');if(!g.open&&(g.workMs<=0||span!==g.workMs+g.breakMs+g.gapMs))flag(g,'DURATION_CHECK');if(issues.length)flag(g,'SOURCE_INVALID');
+ const clock=x=>typeof x==='string'&&/^([01]\d|2[0-3]):[0-5]\d$/.test(x);
+ const start=clock(g.schedule)?Date.parse(g.date+'T'+g.schedule+':00+03:00'):NaN;
+ let late=null,early=null,excessBreak=null,extraCandidate=null;
+ if(Number.isFinite(start)&&Math.abs(g.first-start)<=43200000){late=Math.max(0,(g.first-start)/60000);if(late>0)flag(g,'LATE_REVIEW');if(!g.open&&clock(g.plannedEnd)){let end=Date.parse(g.date+'T'+g.plannedEnd+':00+03:00');if(end<=start)end+=86400000;early=Math.max(0,(end-g.last)/60000);if(early>0)flag(g,'EARLY_REVIEW');}}else flag(g,'SCHEDULE_REVIEW');
+ if(typeof g.breakLimit==='number'&&Number.isFinite(g.breakLimit)&&g.breakLimit>=0&&g.breakLimit<=1440){excessBreak=Math.max(0,g.reasonMs.REST/60000-g.breakLimit);if(excessBreak>0)flag(g,'BREAK_LIMIT_REVIEW');}
+ if(!g.open&&typeof g.normalHours==='number'&&Number.isFinite(g.normalHours)&&g.normalHours>0&&g.normalHours<24){extraCandidate=Math.max(0,attHours(g.workMs)-g.normalHours);if(extraCandidate>0)flag(g,'OVERTIME_REVIEW');}
+ return {...g,lateMinutes:late,earlyMinutes:early,excessBreakMinutes:excessBreak,overtimeCandidateHours:extraCandidate,spanMs:span,status:g.flags.length?'REVIEW':'PENDING',dayCount:!g.open&&g.workMs>0?1:0}});
+ return {rows,issues};
+}
+const dailyHeaders=['employee_id','work_date','first_local','last_local','work_hours','break_hours','outside_hours','span_hours','sessions','break_count','candidate_days','status','flags','late_minutes','early_minutes','excess_break_minutes','overtime_candidate_hours','event_ids','rest_hours','restroom_hours','work_task_hours','other_hours','unspecified_hours'];
+const stamp3=t=>t===null?'':new Date(t+10800000).toISOString().slice(0,19).replace('T',' ');
+const dailyValues=g=>[g.employeeId,g.date,stamp3(g.first),stamp3(g.last),attHours(g.workMs),attHours(g.breakMs),attHours(g.gapMs),g.spanMs===null?'':attHours(g.spanMs),g.sessions,g.breaks,g.dayCount,g.reviewReasons?.length?'REVIEW':g.status,(g.reviewReasons||g.flags).join('|'),g.lateMinutes??'',g.earlyMinutes??'',g.excessBreakMinutes??'',g.overtimeCandidateHours??'',g.ids.join('|'),...['REST','RESTROOM','WORK_TASK','OTHER','UNSPECIFIED'].map(k=>attHours(g.reasonMs[k]))];
+
+const dateSerial=d=>{let t=Date.parse(d+'T00:00:00Z');return Number.isFinite(t)&&new Date(t).toISOString().slice(0,10)===d?t/DAY+epoch:NaN};
+const serialDay=n=>new Date((n-epoch)*DAY).toISOString().slice(0,10);
+const localStamp=t=>new Date(t+10800000).toISOString().slice(0,19).replace('T',' ');
+const unique=(rows,c,v)=>rows.filter(r=>txt(r[c])===txt(v));
+const data=(wb,name)=>{if(!wb||!Object.hasOwn(wb,name))throw Error('ورقة غير موجودة: '+name);return wb[name].filter(r=>txt(r.A));};
+const headers={attRaw:['event_id','seq','employee_id','employee_name','action','datetime_excel','timestamp_utc','timestamp_mogadishu','date_local','time_local','shift','schedule_start','device','note'],stockRaw:['event_id','seq','action','ingredient','lot_id','quantity','unit','expiry_excel','datetime_excel','timestamp_utc','timestamp_mogadishu','device','note'],attendance:['Event ID','Work Date','Emp ID','Clock In','Clock Out','Break hours','Shift','Review Status','Reviewed By','Evidence'],salary:['Run ID','Month','Employee ID','Base','Allowance','Bonus','Deduction','OT hours','OT rate'],payrollPayment:['Payment ID','Run ID','Emp ID','Date','Amount USD','Method','Transaction Ref','Verified By','Confirmed By','Status'],v8Payment:['Payment ID','Date','Source account','Type','Run ID','Destination','Amount','Status','Payee ID','TXN ref','Proof']};
+const descriptions={attRaw:'Chronological / الحضور A:N (دليل فقط)',stockRaw:'Chronological / حركات_المخزون A:M (دليل فقط)',attendance:'Payroll Master / Attendance A:J (PENDING)',salary:'V8 / Payroll A:I (لا تكتب L: الاعتماد)',payrollPayment:'Payroll Master / PayrollPayments A:J (PENDING)',v8Payment:'V8 / Payments A:K (مسودة)'};
+function xml(s){const d=new DOMParser().parseFromString(s,'application/xml');if(d.getElementsByTagName('parsererror').length)throw Error('XML غير صالح');return d}
+function nodes(e,tag){return Array.from(e.getElementsByTagNameNS('*',tag))}
+async function unzip(file){const b=new Uint8Array(await file.arrayBuffer()), d=new DataView(b.buffer);let e=-1;for(let p=b.length-22;p>=Math.max(0,b.length-65557);p--)if(d.getUint32(p,true)===0x06054b50&&p+22+d.getUint16(p+20,true)===b.length){e=p;break}if(e<0)throw Error('ملف ZIP/XLSX غير صالح');if(d.getUint16(e+4,true)||d.getUint16(e+6,true))throw Error('ZIP متعدد الأجزاء غير مدعوم');let n=d.getUint16(e+10,true),pos=d.getUint32(e+16,true),map=new Map(),total=0;const dec=new TextDecoder();for(let i=0;i<n;i++){if(d.getUint32(pos,true)!==0x02014b50)throw Error('ZIP directory');let flags=d.getUint16(pos+8,true),method=d.getUint16(pos+10,true),size=d.getUint32(pos+20,true),outSize=d.getUint32(pos+24,true),l=d.getUint16(pos+28,true),x=d.getUint16(pos+30,true),c=d.getUint16(pos+32,true),off=d.getUint32(pos+42,true),name=dec.decode(b.slice(pos+46,pos+46+l));if(flags&1||map.has(name))throw Error('ZIP مشفر أو مكرر');total+=outSize;if(total>250*1024*1024||outSize>60*1024*1024)throw Error('الملف أكبر من حد الفحص المحلي');map.set(name,{method,size,outSize,off});pos+=46+l+x+c;}return async name=>{const m=map.get(name);if(!m)return null;if(d.getUint32(m.off,true)!==0x04034b50)throw Error('ZIP local header');let st=m.off+30+d.getUint16(m.off+26,true)+d.getUint16(m.off+28,true);if(st+m.size>b.length)throw Error('ZIP truncated');let raw=b.slice(st,st+m.size),out;if(m.method===0)out=raw;else if(m.method===8)out=new Uint8Array(await new Response(new Blob([raw]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).arrayBuffer());else throw Error('ZIP compression غير مدعوم');if(out.length!==m.outSize)throw Error('ZIP size mismatch');return dec.decode(out)}}
+async function readXlsx(file, wanted){let get=await unzip(file), book=xml(await get('xl/workbook.xml')), rel=xml(await get('xl/_rels/workbook.xml.rels'));let map=Object.fromEntries(nodes(rel,'Relationship').map(x=>[x.getAttribute('Id'),x.getAttribute('Target')])),ssRaw=await get('xl/sharedStrings.xml'),ss=ssRaw?nodes(xml(ssRaw),'si').map(x=>nodes(x,'t').map(t=>t.textContent).join('')):[];if(nodes(book,'workbookPr').some(x=>['1','true'].includes(x.getAttribute('date1904'))))throw Error('تقويم Excel 1904 غير مدعوم');let result={};for(const sh of nodes(book,'sheet')){let name=sh.getAttribute('name');if(!wanted.includes(name))continue;let id=sh.getAttributeNS('http://schemas.openxmlformats.org/officeDocument/2006/relationships','id'), target=map[id];if(!target)throw Error('Sheet relationship missing');let path=target.startsWith('/')?target.slice(1):'xl/'+target;let doc=xml(await get(path));let rows=[];for(const row of nodes(doc,'row')){let idx=Number(row.getAttribute('r'));if(idx<5)continue;let r={_row:idx};for(const c of nodes(row,'c')){let col=c.getAttribute('r').replace(/\d/g,''),t=c.getAttribute('t'),v=nodes(c,'v')[0]?.textContent??'',f=nodes(c,'f')[0];if(t==='s')v=ss[Number(v)]??'';else if(t==='inlineStr')v=nodes(c,'t').map(x=>x.textContent).join('');if(t==='e')v='ERROR:'+v;if(f&&v==='')r['_missing_'+col]=true;r[col]=v;}if(Object.entries(r).some(([k,v])=>!k.startsWith('_')&&v!==''))rows.push(r)}result[name]=rows;}for(const n of wanted)if(!Object.hasOwn(result,n))throw Error('لم توجد ورقة '+n+' في '+file.name);return result;}
+function sha256(bytes){const K=[0x428a2f98,0x71374491,0xb5c0fbcf,0xe9b5dba5,0x3956c25b,0x59f111f1,0x923f82a4,0xab1c5ed5,0xd807aa98,0x12835b01,0x243185be,0x550c7dc3,0x72be5d74,0x80deb1fe,0x9bdc06a7,0xc19bf174,0xe49b69c1,0xefbe4786,0x0fc19dc6,0x240ca1cc,0x2de92c6f,0x4a7484aa,0x5cb0a9dc,0x76f988da,0x983e5152,0xa831c66d,0xb00327c8,0xbf597fc7,0xc6e00bf3,0xd5a79147,0x06ca6351,0x14292967,0x27b70a85,0x2e1b2138,0x4d2c6dfc,0x53380d13,0x650a7354,0x766a0abb,0x81c2c92e,0x92722c85,0xa2bfe8a1,0xa81a664b,0xc24b8b70,0xc76c51a3,0xd192e819,0xd6990624,0xf40e3585,0x106aa070,0x19a4c116,0x1e376c08,0x2748774c,0x34b0bcb5,0x391c0cb3,0x4ed8aa4a,0x5b9cca4f,0x682e6ff3,0x748f82ee,0x78a5636f,0x84c87814,0x8cc70208,0x90befffa,0xa4506ceb,0xbef9a3f7,0xc67178f2],h=[0x6a09e667,0xbb67ae85,0x3c6ef372,0xa54ff53a,0x510e527f,0x9b05688c,0x1f83d9ab,0x5be0cd19],len=bytes.length,p=new Uint8Array(Math.ceil((len+9)/64)*64);p.set(bytes);p[len]=128;let dv=new DataView(p.buffer);dv.setUint32(p.length-8,Math.floor(len*8/4294967296));dv.setUint32(p.length-4,len*8>>>0);let w=new Uint32Array(64),ro=(v,n)=>(v>>>n)|(v<<(32-n));for(let off=0;off<p.length;off+=64){for(let i=0;i<16;i++)w[i]=dv.getUint32(off+i*4);for(let i=16;i<64;i++){let a=w[i-15],b=w[i-2];w[i]=(w[i-16]+(ro(a,7)^ro(a,18)^(a>>>3))+w[i-7]+(ro(b,17)^ro(b,19)^(b>>>10)))>>>0}let [a,b,c,d,e,f,g,j]=h;for(let i=0;i<64;i++){let t1=(j+(ro(e,6)^ro(e,11)^ro(e,25))+((e&f)^(~e&g))+K[i]+w[i])>>>0,t2=((ro(a,2)^ro(a,13)^ro(a,22))+((a&b)^(a&c)^(b&c)))>>>0;j=g;g=f;f=e;e=(d+t1)>>>0;d=c;c=b;b=a;a=(t1+t2)>>>0}let q=[a,b,c,d,e,f,g,j];for(let i=0;i<8;i++)h[i]=(h[i]+q[i])>>>0}return h.map(x=>x.toString(16).padStart(8,'0')).join('')}
+async function hashFile(f){let bytes=new Uint8Array(await f.arrayBuffer());return globalThis.crypto?.subtle?Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',bytes))).map(x=>x.toString(16).padStart(2,'0')).join(''):sha256(bytes)}
+function inspectSync(v,p,pay,chron,raw,hist){const findings=[],daily=[],out=Object.fromEntries(Object.keys(headers).map(k=>[k,[]]));const add=(route,id,status,reason)=>findings.push({route,id,status,reason});const ve=data(v,'Employees'),va=data(v,'Accounts'),vr=data(v,'Payroll'),vp=data(v,'Payments'),pe=data(p,'Employees'),pr=data(p,'Payroll'),pa=data(p,'Attendance'),pp=data(p,'PayrollPayments'),ap=data(p,'G2Approvals'),evd=data(p,'G2PaymentEvidence');const attLog=chron?data(chron,'الحضور'):[],stockLog=chron?data(chron,'حركات_المخزون'):[];const sameEmp=id=>unique(ve,'A',id).length===1&&unique(pe,'A',id).length===1&&unique(ve,'A',id)[0].F==='نشط'&&unique(pe,'A',id)[0].H==='ACTIVE';
+const existing=(rows,id,cols)=>rows.some(r=>cols.some(c=>txt(r[c])===id));
+const serial=v=>Number.isInteger(num(v))&&num(v)>0;
+// Source clock events are accepted only as evidence; validation is deliberately fail-closed.
+if(raw){let es=raw.events;if(!Array.isArray(es)||!Number.isInteger(raw.seq)||raw.seq!==es.length||es.length>50000){add('Clock','JSON','BLOCK','هيكل أو تسلسل غير صالح؛ يلزم سجل كامل');}else{let seen=new Set(),last=-Infinity,errors=[],normalized=[];for(let i=0;i<es.length;i++){let e=es[i],t=Date.parse(e?.utc),id=txt(e?.id);if(!e||!id||seen.has(id)||e.seq!==i+1||!Number.isFinite(t)||t<last||!['attendance','stock'].includes(e.kind)){errors.push('تسلسل/معرف/وقت غير صالح في '+(i+1));break;}let stamp=localStamp(t);if(e.local!==stamp||e.date!==stamp.slice(0,10)||e.time!==stamp.slice(11)||!Number.isFinite(num(e.excelTime))||Math.abs(num(e.excelTime)-(epoch+(t+10800000)/DAY))>0.000001||!txt(e.device)){errors.push('عدم تطابق الوقت/الجهاز '+id);break;}if(e.kind==='attendance'&&(!txt(e.employeeId)||!txt(e.employeeName)||!['IN','OUT','BREAK_START','BREAK_END'].includes(e.action)||!txt(e.shift)||!/^\d{2}:\d{2}$/.test(txt(e.schedule)))){errors.push('حقول الحضور ناقصة '+id);break;}if(e.kind==='stock'&&(!['OPEN','RECEIVE','ISSUE'].includes(e.action)||!txt(e.ingredient)||!txt(e.lot)||!(num(e.qty)>0)||!txt(e.unit)||!/^\d{4}-\d{2}-\d{2}$/.test(txt(e.expiry))||!eq(e.expiryExcel,dateSerial(e.expiry)))){errors.push('حقول المخزون ناقصة '+id);break;}seen.add(id);last=t;normalized.push(e);}if(errors.length){add('Clock','JSON','BLOCK',errors.join('; '));}else{
+const open=new Map(),pairs=[],lotMap=new Map(),unitMap=new Map(),bad=[];for(let e of normalized){if(e.kind==='attendance'){let id=e.employeeId,s=open.get(id);if(!validReason(e)||(e.action==='BREAK_END'&&reasonCode(s||{})!==reasonCode(e))||!attNext(s?.action,e.action)){bad.push('انتقال حضور غير صالح '+e.id);break;}if(e.action==='OUT')open.delete(id);else open.set(id,e);}else{let key=e.ingredient+'|'+e.lot,lot=lotMap.get(key),qty=num(e.qty),unit=unitMap.get(e.ingredient);if((unit&&unit!==e.unit)||(lot&&(lot.unit!==e.unit||lot.expiry!==e.expiry))||e.expiry<e.date){bad.push('وحدة/صلاحية غير متطابقة '+e.id);break;}if(e.action==='ISSUE'){if(!lot||lot.balance+1e-8<qty||Array.from(lotMap.values()).some(x=>x.ingredient===e.ingredient&&x.lot!==e.lot&&x.expiry>=e.date&&x.expiry<e.expiry&&x.balance>1e-8)){bad.push('رفض FEFO أو رصيد '+e.id);break;}lot.balance-=qty;}else{if(e.action==='OPEN'&&lot){bad.push('افتتاح مكرر '+e.id);break;}if(!lot){lot={ingredient:e.ingredient,lot:e.lot,unit:e.unit,expiry:e.expiry,balance:0};lotMap.set(key,lot);}lot.balance+=qty;unitMap.set(e.ingredient,e.unit);}}}
+if(bad.length)add('Clock','JSON','BLOCK',bad.join('; '));else{
+const rawValues=e=>e.kind==='attendance'?[e.id,e.seq,e.employeeId,e.employeeName,e.action,e.excelTime,e.utc,e.local,e.date,e.time,e.shift,e.schedule,e.device,e.note]:[e.id,e.seq,e.action,e.ingredient,e.lot,e.qty,e.unit,e.expiryExcel,e.excelTime,e.utc,e.local,e.device,e.note];
+const rawEqual=(r,e)=>{let vals=rawValues(e),numbers=e.kind==='attendance'?[1,5]:[1,5,7,8];return vals.every((val,i)=>{let x=r[String.fromCharCode(65+i)];return numbers.includes(i)?eq(x,val):txt(x)===txt(val)})};
+const conflicts=normalized.filter(e=>{let a=unique(attLog,'A',e.id),b=unique(stockLog,'A',e.id),m=e.kind==='attendance'?a:b;return (a.length+b.length>0&&e.breakReason!=null)||a.length+b.length>1||(a.length+b.length===1&&(m.length!==1||!rawEqual(m[0],e)));});
+if(conflicts.length){for(let e of conflicts)add('Clock',e.id,'BLOCK','معرف مستورد بمحتوى مختلف أو مكرر؛ أوقفت دفعة الأحداث كاملة');}else{
+const newRaw=(e,log,kind,values)=>{let a=unique(log,'A',e.id);if(a.length){add(kind,e.id,'EXISTS','معرف موجود ومتطابق؛ لا تعيد الاستيراد');return;}if(!chron){add(kind,e.id,'BLOCK','حمّل سجل Chronological أولاً لفحص التكرار');return;}if(raw.version===3||raw.reasonSchema===1||normalized.some(x=>x.kind==='attendance'&&['BREAK_START','BREAK_END'].includes(x.action))||testId(e.id)||testId(e.employeeId)||testId(e.note)){add(kind,e.id,'TEST','دليل تجريبي لا ينقل للعمل');return;}out[kind].push(values);add(kind,e.id,'DRAFT','دليل محلي فقط؛ يحتاج مراجعة');};
+for(let e of normalized)if(e.kind==='attendance')newRaw(e,attLog,'attRaw',[e.id,e.seq,e.employeeId,e.employeeName,e.action,e.excelTime,e.utc,e.local,e.date,e.time,e.shift,e.schedule,e.device,e.note]);else newRaw(e,stockLog,'stockRaw',[e.id,e.seq,e.action,e.ingredient,e.lot,e.qty,e.unit,e.expiryExcel,e.excelTime,e.utc,e.local,e.device,e.note]);
+const cap=num((p.Config||[]).find(x=>x._row===9)?.B);const agg=aggregateAttendance(normalized,Number.isFinite(cap)&&cap>0?cap:24);
+for(const g of agg.rows){const reason=[...g.flags];if(!sameEmp(g.employeeId))reason.push('معرف الموظف غير مطابق/نشط في V8 وPayroll');if(!chron)reason.push('سجل الأدلة غير مرفق');if(testId(g.employeeId)||g.ids.some(testId))reason.push('بيانات اختبار');const day=dateSerial(g.date),id='DAY-'+g.ids[0];if(existing(pa,id,['A'])||pa.some(r=>r.C===g.employeeId&&eq(r.B,day)))reason.push('سجل موجود أو يوم مكرر في Payroll');const row={...g,reviewReasons:reason};daily.push(row);add('Attendance V3',id,reason.length?'BLOCK':'PENDING',(reason.length?reason.join('؛ '):'ملخص يومي جاهز للمراجعة')+'؛ لا استيراد مباشر حتى اعتماد مخطط V3');}
+for(const msg of agg.issues)add('Attendance V3','SOURCE','BLOCK',msg);
+
+}}}}}else add('Clock','JSON','OPEN','لم يتم اختيار ملف JSON');
+// G6.3 — validated monthly aggregation and durable source mapping in inspection report.
+const monthly=monthlyG63(pr,ap,vr,sameEmp);out.salary.push(...monthly.salary);findings.push(...monthly.findings);
+// Payment entry → payroll pending, no confirmation; duplicates across both ledgers.
+if(pay){let inputs=data(pay,'PaymentInput');for(let r of inputs){let id=r.A,reason=[],runs=unique(pr,'A',r.B),amt=num(r.E);if(testId(id)||testId(r.C)||testId(r.G)||testId(r.J))reason.push('دفع تجريبي');if(!sameEmp(r.C)||runs.length!==1||runs[0].D!==r.C||runs[0].S!=='OK'||runs[0].R!=='APPROVED')reason.push('كشف/موظف غير معتمد');if(unique(va,'A',r.J).length!==1)reason.push('حساب V8 غير معروف');if(unique(inputs,'A',id).length!==1||unique(inputs,'G',r.G).length!==1||existing(pp,id,['A'])||existing(vp,id,['A'])||existing(pp,r.G,['G'])||existing(vp,r.G,['J']))reason.push('معرف أو مرجع موجود/مكرر');if(!serial(r.D)||!(amt>0)||!txt(r.G)||!txt(r.I)||!txt(r.F)||!eq(r.E,r.H)||r.K!=='READY')reason.push('دليل/مبلغ/تاريخ غير صالح');if(runs.length===1){let existingConfirmed=pp.filter(x=>x.B===r.B&&x.J==='CONFIRMED').reduce((s,x)=>s+num(x.E),0),pending=pp.filter(x=>x.B===r.B&&x.J!=='CONFIRMED'&&x.J!=='REJECTED').reduce((s,x)=>s+num(x.E),0),batch=inputs.filter(x=>x.B===r.B).reduce((s,x)=>s+num(x.E),0);if(!(cents(existingConfirmed+pending+batch)<=cents(runs[0].N)))reason.push('إجمالي الدفعات يتجاوز المستحق أو غير صالح');}if(reason.length)add('Payment Entry → Payroll',id,'BLOCK',reason.join('؛ '));else{out.payrollPayment.push([id,r.B,r.C,num(r.D),amt,r.F,r.G,'','','PENDING']);add('Payment Entry → Payroll',id,'DRAFT','يجب مطابقة إثبات البنك قبل التأكيد');}}}else add('Payment Entry','—','OPEN','الملف غير مرفق');
+// Confirmed payroll transfers → V8 pending drafts only, linked to the validated month.
+for(let r of pp.filter(x=>x.J==='CONFIRMED')){let id=r.A,reason=[],a=unique(evd,'A',id),m=unique(pr,'A',r.B),link=monthly.byPart.get(r.B),dest=link?.id,run=link?.existingRow;if(testId(id)||testId(r.C)||testId(r.G))reason.push('تحويل تجريبي');if(!sameEmp(r.C)||m.length!==1||m[0].D!==r.C)reason.push('هوية الموظف غير مطابقة');if(unique(pp,'A',id).length!==1||unique(pp,'G',r.G).length!==1||existing(vp,id,['A'])||existing(vp,r.G,['J']))reason.push('مرجع موجود/مكرر');if(a.length!==1||a[0].I!=='VERIFIED'||a[0].J!=='OK'||a[0].B!==r.B||a[0].C!==r.G||!eq(a[0].D,r.E)||!eq(a[0].E,r.D)||!txt(a[0].G)||!txt(a[0].H)||unique(va,'A',a[0].F).length!==1)reason.push('دليل مستقل أو حساب مصدر غير مطابق');if(!txt(r.H)||!txt(r.I)||txt(r.H)===txt(r.I)||!serial(r.D)||!(num(r.E)>0)||!txt(r.G))reason.push('بيانات تأكيد ناقصة');if(!run||run.C!==r.C||run.L!=='معتمد')reason.push('كشف V8 الشهري غير موجود أو غير معتمد');else{let partPayments=pp.filter(x=>x.B===r.B&&x.J==='CONFIRMED'),prior=vp.filter(x=>x.E===dest&&x.D==='راتب'&&x.H!=='مرفوض'),batch=pp.filter(x=>link.parts.includes(x.B)&&x.J==='CONFIRMED'&&!existing(vp,x.A,['A'])&&!existing(vp,x.G,['J']));if([...partPayments,...batch].some(x=>!(num(x.E)>0))||prior.some(x=>!(num(x.G)>0))||cents(partPayments.reduce((s,x)=>s+num(x.E),0))>cents(link.partNet)||cents(prior.reduce((s,x)=>s+num(x.G),0)+batch.reduce((s,x)=>s+num(x.E),0))>cents(link.net))reason.push('دفع زائد أو قيم غير صالحة');if(prior.some(x=>{let related=pp.filter(y=>txt(y.A)===txt(x.A)||txt(y.G)===txt(x.J));if(!related.length)return link.parts.length>1;let match=related.filter(y=>y.A===x.A&&y.G===x.J&&link.parts.includes(y.B)&&y.J==='CONFIRMED'&&y.C===r.C&&eq(y.E,x.G)&&eq(y.D,x.B));if(related.length!==1||match.length!==1)return true;let y=match[0],proof=unique(evd,'A',y.A);return proof.length!==1||proof[0].I!=='VERIFIED'||proof[0].J!=='OK'||proof[0].B!==y.B||proof[0].C!==y.G||!eq(proof[0].D,y.E)||!eq(proof[0].E,y.D)||proof[0].F!==x.C||unique(va,'A',x.C).length!==1||!txt(proof[0].G)||!txt(proof[0].H)||!['معلق','مؤكد'].includes(x.H)}))reason.push('دفعة شهرية سابقة غير مرتبطة بدليل مطابق؛ راجع البنك ولا تحذف التحويل');}if(reason.length)add('Payroll → V8 payment',id,'BLOCK','لا تحذف التحويل المثبت: '+reason.join('؛ '));else{out.v8Payment.push([id,num(r.D),a[0].F,'راتب',dest,'',num(r.E),'مسودة',r.C,r.G,a[0].G]);add('Payroll → V8 payment',id,'DRAFT','المصدر '+r.B+' → '+dest+'؛ إعادة مطابقة كشف الحساب ثم تأكيد يدوي');}}
+if(hist){for(let r of data(hist,'Issues'))add('FEFO تاريخي',r.A,txt(r.O)==='صالح'?'REVIEW':'OPEN','دليل: '+txt(r.N)+'؛ قرار المصدر: '+txt(r.O)+'؛ لا ترحيل تلقائي');}else add('FEFO تاريخي','—','OPEN','ملف G6 غير مرفق');
+for(let r of vr.filter(x=>x.L==='معتمد')){let sum=vp.filter(x=>x.E===r.A&&x.D==='راتب'&&x.H==='مؤكد').reduce((s,x)=>s+num(x.G),0);if(!Number.isFinite(sum)||!Number.isFinite(num(r.K))||cents(sum)>cents(r.K))add('V8 audit',r.A,'BLOCK','إجمالي المدفوع المؤكد يتجاوز المستحق/غير صالح؛ راجع البنك ولا تحذف الأثر');}
+add('Release','INT-10','OPEN','NO GO — صلاحيات Microsoft، ترحيل V8، التصنيف المحاسبي والإغلاق غير مثبتة');return{findings,out,daily,monthlyLinks:monthly.links};}
+function csvCell(v){if(typeof v==='number')return Number.isFinite(v)?String(v):'';let s=String(v??'');if(/^[\s]*[=+\-@\t\r\n]/.test(s))s="'"+s;return '"'+s.replaceAll('"','""')+'"';}
+function csv(k,rows){return '\ufeff'+[headers[k],...rows].map(r=>r.map(csvCell).join(',')).join('\r\n')}
+function download(name,content,type){let url=URL.createObjectURL(new Blob([content],{type})),a=document.createElement('a');a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),2000)}
+// V3.2: reproducible batch preview; never writes workbooks or marks rows imported.
+const V32_REASONS=['REST','RESTROOM','WORK_TASK','OTHER','UNSPECIFIED'];
+const V32_SCHEMA='BS-V32-SNAPSHOT-1';
+const v32Hash=x=>sha256(new TextEncoder().encode(JSON.stringify(x)));
+const v32Key=g=>JSON.stringify([g.employeeId,g.date]);
+function v32Event(e){return [e.id,e.seq,e.kind,e.device,e.utc,e.local,e.date,e.time,e.excelTime,e.employeeId??null,e.employeeName??null,e.action,e.shift??null,e.schedule??null,e.plannedEnd??null,e.breakLimit??null,e.normalHours??null,e.breakReason??null,e.ingredient??null,e.lot??null,e.qty??null,e.unit??null,e.expiry??null,e.expiryExcel??null,e.note??null]}
+function v32Build(raw,result,p,v,prior){
+ if(!raw||!Array.isArray(raw.events)||!result||!Array.isArray(result.daily))throw Error('يلزم سجل Sync Events كامل ونتيجة فحص');
+ if(raw.manager||raw.employees?.some(e=>e.pin))throw Error('لا تستخدم PRIVATE Backup؛ صدّر Sync Events فقط');
+ if(result.findings.some(x=>x.route==='Clock'&&x.status==='BLOCK'||x.route==='Attendance V3'&&x.id==='SOURCE'&&x.status==='BLOCK'))throw Error('أوقف الدفعة: أدلة المصدر غير سليمة');
+ const all=raw.events.map(e=>({id:e.id,hash:v32Hash(v32Event(e))}));
+ const seen=new Set(all.map(e=>e.id));if(seen.size!==all.length||raw.seq!==all.length)throw Error('تكرار أو نقص في تسلسل المصدر');
+ const sourceId=String(raw.deviceId||'');if(!sourceId)throw Error('معرف جهاز مفقود');
+ if(prior){if(prior.schema!==V32_SCHEMA||prior.deviceId!==sourceId||!Array.isArray(prior.events)||!Array.isArray(prior.days))throw Error('لقطة سابقة غير متوافقة');if(prior.events.length>all.length||prior.events.some((e,i)=>e.id!==all[i].id||e.hash!==all[i].hash))throw Error('تغير أو حذف في السجل التاريخي؛ لا تعيد الاستيراد');}
+ const map=new Map(raw.events.map(e=>[e.id,e]));const existing=new Map();
+ if(!p.V31Events||!p.V31Daily)throw Error('اختر Payroll Master من الحزمة الذي يحتوي على V31Events وV31Daily');
+ for(const r of p.V31Events.filter(r=>txt(r.A))){if(existing.has(r.A))throw Error('معرف مكرر داخل Payroll V31Events');existing.set(r.A,r);let e=map.get(r.A);if(!e||e.kind!=='attendance'||num(r.B)!==e.seq||r.C!==e.employeeId||r.D!==e.action||txt(r.E)!==txt(e.breakReason)||r.G!==e.local||num(r.H)!==Date.parse(e.utc)||r.I!==e.device)throw Error('اختلاف أو فقد حدث موجود في Payroll: '+r.A);}
+ const knownDays=new Map();for(const r of p.V31Daily.filter(r=>txt(r.A))){const key=JSON.stringify([r.A,serialDay(num(r.B))]);if(knownDays.has(key))throw Error('يوم مكرر داخل V31Daily');knownDays.set(key,r);}
+ const oldAttendance=new Set(p.Attendance.filter(r=>txt(r.A)&&txt(r.C)&&Number.isFinite(num(r.B))).map(r=>JSON.stringify([r.C,serialDay(num(r.B))])));
+ const previous=new Map((prior?.days||[]).map(d=>[d.key,d]));
+ const rows=[];let totals={new:0,existing:0,repeat:0,review:0,blocked:0};
+ for(const g of result.daily){const key=v32Key(g),dayHash=v32Hash(g.ids.map(id=>[id,v32Hash(v32Event(map.get(id)))])),priorDay=previous.get(key),priorHash=priorDay?.hash,idsKnown=g.ids.filter(id=>existing.has(id)).length;
+  const pEmp=p.Employees.filter(r=>r.A===g.employeeId),vEmp=v.Employees.filter(r=>r.A===g.employeeId);
+  const row={key,hash:dayHash,employee:g.employeeId,date:g.date,ids:g.ids,work:g.workMs,span:g.spanMs,gap:g.gapMs,reasons:V32_REASONS.map(k=>g.reasonMs[k]),sessions:g.sessions,open:g.open,flags:[...g.flags],type:pEmp.length===1?pEmp[0].C:'',rate:pEmp.length===1?num(pEmp[0].D):null,status:'NEW_TEST',note:'مسودة جديدة — لا اعتماد'};
+  const hard=g.flags.some(x=>['INVALID_TIME','INVALID_REASON','INVALID_TRANSITION','OPEN_BREAK','OPEN_SHIFT','ZERO_SESSION','MAX_SPAN','DURATION_CHECK','SOURCE_INVALID','SHIFT_CHANGED','ZERO_BREAK'].includes(x));
+  if(g.open||hard||g.spanMs==null||g.workMs<=0||g.reasonMs.UNSPECIFIED>0||g.spanMs!==g.workMs+g.breakMs+g.gapMs||pEmp.length!==1||vEmp.length!==1||pEmp[0]?.H!=='ACTIVE'||vEmp[0]?.F!=='نشط'||!['MONTHLY','DAILY','HOURLY'].includes(row.type)||!Number.isFinite(row.rate)||row.rate<0){row.status='BLOCK';row.note='دوام أو هوية/عقد غير مؤهل؛ مراجعة المصدر';totals.blocked++;}
+  else if(oldAttendance.has(key)){row.status='BLOCK';row.note='موجود في Attendance القديم؛ لا تحتسب مرتين';totals.blocked++;}
+  else if(knownDays.has(key)||idsKnown){if(knownDays.has(key)&&idsKnown===g.ids.length&&eq(knownDays.get(key).C,g.spanMs/1000)){row.status='EXISTS';row.note='مدمج مسبقًا في V31؛ لا تنقل';totals.existing++;}else{row.status='BLOCK';row.note='اليوم أو الأحداث موجودة جزئيًا؛ يلزم تصحيح موثق';totals.blocked++;}}
+  else if(priorHash&&!priorDay.open&&['NEW_TEST','REPEAT'].includes(priorDay.status)){if(priorHash===dayHash){row.status='REPEAT';row.note='سبق عرضه ولم يُستورد؛ متاح للمراجعة والتنزيل';totals.repeat++;}else{row.status='BLOCK';row.note='تغير يوم سبق مراجعته؛ يلزم نسخة تصحيح مستقلة';totals.blocked++;}}
+  else{totals.new++;if(g.flags.length)totals.review++;}
+  rows.push(row);
+ }
+ const snapshot={schema:V32_SCHEMA,mode:'TEST ONLY / PREVIEW NOT IMPORTED',deviceId:sourceId,events:all,days:rows.map(r=>({key:r.key,hash:r.hash,open:r.open,status:r.status})),created:new Date().toISOString()};
+ return {rows,totals,snapshot};
+}
+const v32Headers=['Employee ID','Shift date','Source day SHA256','Sessions','Direct sec','Rest sec','Restroom sec','Task sec','Other sec','Unspecified sec','Outside sec','Span sec','Pay type (reference)','Rate (reference)','Flags','Rest paid?','Restroom paid?','Task paid?','Other paid?','Gap reviewed?','Reviewer','Approver','Evidence','Decision','Gate','Candidate hours','Candidate amount USD','Observed day'];
+function v32TSV(batch){const esc=v=>{let s=String(v??'').replace(/[\t\r\n]/g,' ');return /^[\s]*[=+\-@]/.test(s)?"'"+s:s};const rows=eligibleG6(batch);return [v32Headers.join('\t'),...rows.map((g,i)=>{let n=i+2;let vals=[g.employee,g.date,g.hash,g.sessions,g.work/1000,...g.reasons.map(x=>x/1000),g.gap/1000,g.span/1000,g.type,g.rate,g.flags.join('|'),'','','','','','','','','PENDING'];let gate=`=IF(OR(COUNTIFS($A$2:$A$10001,A${n},$B$2:$B$10001,B${n})<>1,COUNTIF($C$2:$C$10001,C${n})<>1,ABS(SUM(E${n}:K${n})-L${n})>0.001,J${n}>0,E${n}<=0,COUNTIF(P${n}:S${n},"YES")+COUNTIF(P${n}:S${n},"NO")<>4,AND(K${n}>0,T${n}<>"YES"),U${n}="",V${n}="",U${n}=V${n},W${n}="",COUNTIF($W$2:$W$10001,W${n})<>1,X${n}<>"DEMO REVIEWED"),"BLOCK","DEMO ONLY")`;let hrs=`=IF(Y${n}="DEMO ONLY",(E${n}+IF(P${n}="YES",F${n},0)+IF(Q${n}="YES",G${n},0)+IF(R${n}="YES",H${n},0)+IF(S${n}="YES",I${n},0))/3600,0)`;let amt=`=IF(AND(Y${n}="DEMO ONLY",M${n}="HOURLY"),ROUND(Z${n}*N${n},2),"")`;return [...vals.map(esc),gate,hrs,amt,`=IF(Y${n}="DEMO ONLY",1,0)`].join('\t')})].join('\r\n')}
+
+let sourceGeneration=0; const currentSource=g=>g===sourceGeneration;let v32Context=null,v32Batch=null;let report=null;function render(r){const generation=sourceGeneration;let f=r.findings,counts=['DRAFT','BLOCK','OPEN','PENDING','EXISTS','TEST'];$('stats').replaceChildren(...counts.map(k=>{let el=document.createElement('div');el.className='stat';let b=document.createElement('b');b.textContent=f.filter(x=>x.status===k).length;el.append(b,document.createTextNode(k));return el}));$('results').replaceChildren(...f.slice(0,2000).map(x=>{let tr=document.createElement('tr');for(let v of [x.route,x.id,x.status,x.reason]){let td=document.createElement('td');td.textContent=v;if(v==='BLOCK')td.className='bad';tr.append(td)}return tr}));$('exports').replaceChildren(...Object.keys(r.out).map(k=>{let row=document.createElement('div'),b=document.createElement('button');b.textContent='CSV · '+descriptions[k]+' ('+r.out[k].length+')';b.disabled=!r.out[k].length;b.onclick=()=>{if(currentSource(generation)&&report===r)download('DRAFT_'+k+'.csv',csv(k,r.out[k]),'text/csv;charset=utf-8');};row.append(b);return row}));$('dailyRows').replaceChildren(...(r.daily||[]).map(g=>{let tr=document.createElement('tr');for(let v of [g.employeeId,g.date,attHours(g.workMs).toFixed(4),attHours(g.breakMs).toFixed(4),...['REST','RESTROOM','WORK_TASK','OTHER','UNSPECIFIED'].map(k=>attHours(g.reasonMs[k]).toFixed(4)),attHours(g.gapMs).toFixed(4),g.sessions,g.lateMinutes??'—',g.earlyMinutes??'—',g.excessBreakMinutes??'—',g.overtimeCandidateHours??'—',(g.reviewReasons||[]).join('؛ ')||'PENDING']){let td=document.createElement('td');td.textContent=v;tr.append(td)}return tr}));$('dailyCsv').disabled=!(r.daily||[]).length;$('dailyCsv').onclick=()=>{if(currentSource(generation)&&report===r)download('V31_DAILY_REVIEW_ONLY.csv','\ufeff'+[dailyHeaders,...r.daily.map(dailyValues)].map(row=>row.map(csvCell).join(',')).join('\r\n'),'text/csv;charset=utf-8');};$('report').disabled=false;}
+$('run').onclick=async()=>{const generation=++sourceGeneration;$('copyV8').disabled=true;$('copyPayroll').disabled=true;$('capacityG6').textContent='السعة: تُفحص بعد فحص الدفعة.';report=null;v32Context=null;v32Batch=null;$('run32').disabled=true;$('snap32').disabled=true;$('tsv32').disabled=true;$('batch32rows').replaceChildren();$('batch32status').textContent='شغّل الفحص العام أولًا.';$('dailyCsv').disabled=true;$('dailyRows').replaceChildren();$('report').disabled=true;$('exports').replaceChildren();$('results').replaceChildren();$('stats').replaceChildren();$('run').disabled=true;$('status').textContent='جارٍ قراءة الملفات محليًا…';try{let files=Object.fromEntries(['v8','payroll','payment','chron','events','history'].map(k=>[k,$(k).files[0]]));if(!files.v8||!files.payroll)throw Error('اختر V8 وPayroll Master');let [v,p,pay,chron,raw,hist]=await Promise.all([readXlsx(files.v8,['Employees','Accounts','Payroll','Payments']),readXlsx(files.payroll,['Config','Employees','Attendance','Payroll','PayrollPayments','G2Approvals','G2PaymentEvidence']),files.payment?readXlsx(files.payment,['PaymentInput']):null,files.chron?readXlsx(files.chron,['الحضور','حركات_المخزون']):null,files.events?JSON.parse(await files.events.text()):null,files.history?readXlsx(files.history,['Issues']):null]);if(raw&&(raw.manager||raw.employees?.some(e=>e.pin)))throw Error('لا تستخدم PRIVATE Backup؛ صدّر Sync Events فقط');let result=inspectSync(v,p,pay,chron,raw,hist),source={};for(let [k,f] of Object.entries(files))if(f)source[k]={name:f.name,sha256:await hashFile(f)};if(!currentSource(generation))throw Error('تغيرت الملفات أثناء الفحص؛ أعد الفحص');report={version:'INT-SYNC-32',mode:'TEST ONLY / NO WRITE',created:new Date().toISOString(),source,...result};render(report);v32Context={v,p,raw,result,payrollFile:files.payroll};$('run32').disabled=false;$('copyV8').disabled=!hasV8Drafts(report);$('status').textContent='اكتمل الفحص المحلي. لا توجد عملية ترحيل أو تحديث سحابي.';}catch(e){$('status').textContent='توقف الفحص: '+e.message;}finally{$('run').disabled=false;}};
+$('report').onclick=()=>{if(report)download('BabaSultan_SYNC_REPORT.json',JSON.stringify(report,null,2),'application/json;charset=utf-8')};
+$('run32').onclick=async()=>{const generation=sourceGeneration,ctx=v32Context;$('run32').disabled=true;v32Batch=null;$('copyPayroll').disabled=true;$('capacityG6').textContent='جارٍ فحص السعة…';$('snap32').disabled=true;$('tsv32').disabled=true;$('batch32rows').replaceChildren();try{if(!v32Context)throw Error('شغّل الفحص العام');let {v,p,raw,result,payrollFile}=v32Context;let extra=await readXlsx(payrollFile,['V31Events','V31Daily']);let prior=$('prior32').files[0]?JSON.parse(await $('prior32').files[0].text()):null;if(!currentSource(generation)||ctx!==v32Context)throw Error('تغير المصدر أثناء فحص الدفعة؛ أعد الفحص');v32Batch=v32Build(raw,result,{...p,...extra},v,prior);let t=v32Batch.totals;$('batch32status').textContent=`جديد: ${t.new} | موجود في Payroll: ${t.existing} | سبق عرضه: ${t.repeat} | ممنوع: ${t.blocked} | يحتاج مراجعة: ${t.review} | لا ترحيل`;for(let r of v32Batch.rows){let tr=document.createElement('tr');for(let val of [r.employee,r.date,r.status,r.note,(r.work/3600000).toFixed(6)]){let td=document.createElement('td');td.textContent=val;tr.append(td)}$('batch32rows').append(tr)}$('snap32').disabled=false;$('tsv32').disabled=(t.new+t.repeat)===0||(t.new+t.repeat)>10000;await showCapacityG6(v32Context,v32Batch);}catch(e){$('batch32status').textContent='BLOCK — '+e.message;}finally{$('run32').disabled=!v32Context;}};
+$('snap32').onclick=()=>{if(v32Batch)download('V32_REVIEW_SNAPSHOT_TEST_ONLY.json',JSON.stringify(v32Batch.snapshot,null,2),'application/json;charset=utf-8')};
+$('tsv32').onclick=()=>{if(v32Batch)download('V32_DAILY_REVIEW_TEST_ONLY.tsv','\ufeff'+v32TSV(v32Batch),'text/tab-separated-values;charset=utf-8')};
+// Local-only XLSX package copy. Original ZIP entries remain byte-for-byte identical after decompression.
+const SX='http://schemas.openxmlformats.org/spreadsheetml/2006/main';
+const SXREL='http://schemas.openxmlformats.org/officeDocument/2006/relationships';
+const enc32=new TextEncoder();
+const crcTab=Array.from({length:256},(_,i)=>{for(let k=0;k<8;k++)i=(i&1)?(0xedb88320^(i>>>1)):(i>>>1);return i>>>0;});
+function crc32(bytes){let c=0xffffffff;for(const v of bytes)c=crcTab[(c^v)&255]^(c>>>8);return (c^0xffffffff)>>>0;}
+function zipPart(size){let a=new Uint8Array(size);return [a,new DataView(a.buffer)];}
+async function packageCopy(file,changes){
+ const b=new Uint8Array(await file.arrayBuffer()),d=new DataView(b.buffer);let e=-1;for(let i=b.length-22;i>=Math.max(0,b.length-65557);i--)if(d.getUint32(i,true)===0x06054b50&&i+22+d.getUint16(i+20,true)===b.length){e=i;break;}
+ if(e<0||d.getUint16(e+4,true)||d.getUint16(e+6,true))throw Error('ZIP غير مدعوم');let n=d.getUint16(e+10,true),p=d.getUint32(e+16,true),local=[],central=[],offset=0,cs=0,seen=new Set();
+ for(let i=0;i<n;i++){
+  if(d.getUint32(p,true)!==0x02014b50)throw Error('ZIP directory');let flag=d.getUint16(p+8,true),method=d.getUint16(p+10,true),time=d.getUint16(p+12,true),date=d.getUint16(p+14,true),crc=d.getUint32(p+16,true),sz=d.getUint32(p+20,true),usz=d.getUint32(p+24,true),nl=d.getUint16(p+28,true),xl=d.getUint16(p+30,true),cl=d.getUint16(p+32,true),attrs=d.getUint32(p+38,true),off=d.getUint32(p+42,true),nameBytes=b.slice(p+46,p+46+nl),name=new TextDecoder().decode(nameBytes);p+=46+nl+xl+cl;
+  if(seen.has(name)||flag&1||![0,8].includes(method)||d.getUint32(off,true)!==0x04034b50)throw Error('ZIP غير مدعوم: '+name);seen.add(name);let start=off+30+d.getUint16(off+26,true)+d.getUint16(off+28,true);if(start+sz>b.length)throw Error('ZIP truncated');let raw=b.slice(start,start+sz);
+  if(changes.has(name)){raw=enc32.encode(changes.get(name));method=0;sz=usz=raw.length;crc=crc32(raw);}let [lh,ld]=zipPart(30+nl);ld.setUint32(0,0x04034b50,true);ld.setUint16(4,20,true);ld.setUint16(6,0x0800,true);ld.setUint16(8,method,true);ld.setUint16(10,time,true);ld.setUint16(12,date,true);ld.setUint32(14,crc,true);ld.setUint32(18,sz,true);ld.setUint32(22,usz,true);ld.setUint16(26,nl,true);lh.set(nameBytes,30);
+  let [ch,cd]=zipPart(46+nl);cd.setUint32(0,0x02014b50,true);cd.setUint16(4,20,true);cd.setUint16(6,20,true);cd.setUint16(8,0x0800,true);cd.setUint16(10,method,true);cd.setUint16(12,time,true);cd.setUint16(14,date,true);cd.setUint32(16,crc,true);cd.setUint32(20,sz,true);cd.setUint32(24,usz,true);cd.setUint16(28,nl,true);cd.setUint32(38,attrs,true);cd.setUint32(42,offset,true);ch.set(nameBytes,46);local.push(lh,raw);central.push(ch);offset+=lh.length+raw.length;cs+=ch.length;
+ }
+ if([...changes.keys()].some(k=>!seen.has(k)))throw Error('جزء Excel غير موجود');let [end,ed]=zipPart(22);ed.setUint32(0,0x06054b50,true);ed.setUint16(8,n,true);ed.setUint16(10,n,true);ed.setUint32(12,cs,true);ed.setUint32(16,offset,true);return new Blob([...local,...central,end],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'});
+}
+async function openPackage(file,names){const get=await unzip(file),book=xml(await get('xl/workbook.xml')),rel=xml(await get('xl/_rels/workbook.xml.rels')),map=Object.fromEntries(nodes(rel,'Relationship').map(x=>[x.getAttribute('Id'),x.getAttribute('Target')]));const parts={};for(const s of nodes(book,'sheet')){let name=s.getAttribute('name');if(!names.includes(name))continue;let t=map[s.getAttributeNS(SXREL,'id')];if(!t)throw Error('ورقة غير معروفة '+name);let path=t.startsWith('/')?t.slice(1):'xl/'+t;parts[name]={path,doc:xml(await get(path))};}if(names.some(x=>!parts[x]))throw Error('الملف غير متوافق');return {book,parts};}
+function requireProtectedImport(book,parts){let structure=nodes(book,'workbookProtection')[0];if(!structure||!['1','true'].includes(structure.getAttribute('lockStructure')))throw Error('نسخة المصدر غير محمية؛ أوقف الاستيراد وافحص إصدار G6.6');for(const [name,part] of Object.entries(parts)){let guard=nodes(part.doc,'sheetProtection')[0];if(!guard||!['1','true'].includes(guard.getAttribute('sheet')))throw Error('ورقة غير محمية: '+name);}return true;}
+function findCell(doc,address){return nodes(doc,'c').find(c=>c.getAttribute('r')===address);}
+function isInputBlank(c){if(!c)return true;return !nodes(c,'f').length&&!nodes(c,'v').some(x=>x.textContent!=='')&&!nodes(c,'t').some(x=>x.textContent!=='');}
+function colnum(c){return [...c].reduce((n,x)=>n*26+x.charCodeAt(0)-64,0)}
+function putCell(doc,r,col,value,{formula=false,styleFrom=null}={}){let sheet=nodes(doc,'sheetData')[0],row=nodes(sheet,'row').find(x=>Number(x.getAttribute('r'))===r),address=col+r;if(!row){row=doc.createElementNS(SX,'row');row.setAttribute('r',r);let next=nodes(sheet,'row').find(x=>Number(x.getAttribute('r'))>r);sheet.insertBefore(row,next||null);}let c=Array.from(row.children).find(x=>x.getAttribute('r')===address);if(!c){c=doc.createElementNS(SX,'c');c.setAttribute('r',address);let next=Array.from(row.children).find(x=>x.localName==='c'&&colnum(x.getAttribute('r').replace(/\d/g,''))>colnum(col));row.insertBefore(c,next||null);let style=styleFrom&&findCell(doc,styleFrom)?.getAttribute('s');if(style)c.setAttribute('s',style);}while(c.firstChild)c.removeChild(c.firstChild);c.removeAttribute('t');if(value===null||value===undefined||value==='')return c;
+ if(formula){let f=doc.createElementNS(SX,'f');f.textContent=value;c.append(f);return c;}if(typeof value==='number'){if(!Number.isFinite(value))throw Error('قيمة غير صالحة');let v=doc.createElementNS(SX,'v');v.textContent=String(value);c.append(v);}else{c.setAttribute('t','inlineStr');let is=doc.createElementNS(SX,'is'),t=doc.createElementNS(SX,'t');t.textContent=String(value);is.append(t);c.append(is);}return c;
+}
+function writeRow(doc,r,vals,styleRow=5){for(let i=0;i<vals.length;i++)putCell(doc,r,String.fromCharCode(65+i),vals[i],{styleFrom:String.fromCharCode(65+i)+styleRow});}
+function blankRowsG6(doc,start,end,inputCols){const cells=new Map(nodes(doc,'c').map(c=>[c.getAttribute('r'),c]));let out=[];for(let r=start;r<=end;r++)if([...inputCols].every(c=>isInputBlank(cells.get(c+r))))out.push(r);return out;}
+function freeRows(doc,start,end,inputCols,count){let out=blankRowsG6(doc,start,end,inputCols);if(out.length<count)throw Error('السعة غير كافية. لا تُعدّل الملف؛ يلزم توسيع النطاق.');return out.slice(0,count);}
+const eligibleG6=batch=>batch.rows.filter(r=>['NEW_TEST','REPEAT'].includes(r.status));
+function capacityG6(parts,batch){let selected=eligibleG6(batch),need={events:selected.reduce((n,r)=>n+r.ids.length,0),sessions:selected.reduce((n,r)=>n+r.sessions,0),days:selected.length};let free={events:blankRowsG6(parts.V31Events.doc,5,20004,'ABCDEFGHI').length,sessions:blankRowsG6(parts.V31Sessions.doc,5,6204,'AB').length,days:blankRowsG6(parts.V31Daily.doc,5,3104,'AB').length};return {need,free,ok:Object.keys(need).every(k=>need[k]<=free[k])};}
+async function showCapacityG6(ctx,batch){try{let {parts}=await openPackage(ctx.payrollFile,['V31Events','V31Sessions','V31Daily']);if(ctx!==v32Context||batch!==v32Batch)return;let {need,free,ok}=capacityG6(parts,batch);$('capacityG6').textContent=`السعة المتاحة / المطلوبة: أحداث ${free.events} / ${need.events}، ورديات ${free.sessions} / ${need.sessions}، أيام ${free.days} / ${need.days}. ${ok?'السعة كافية للدفعة فقط.':'BLOCK — السعة غير كافية؛ لا تستورد.'}`;$('copyPayroll').disabled=!ok||need.days===0;}catch(e){if(ctx===v32Context&&batch===v32Batch){$('capacityG6').textContent='BLOCK — '+e.message;$('copyPayroll').disabled=true;}}}
+const fxQuote=s=>'"'+String(s??'').replaceAll('"','""')+'"';
+function setFx(doc,r,col,f){if(f.length>8000)throw Error('صيغة أطول من الحد الآمن');return putCell(doc,r,col,f,{formula:true,styleFrom:col+'5'});}
+function recalc(book){let c=nodes(book,'calcPr')[0];if(!c){c=book.createElementNS(SX,'calcPr');book.documentElement.append(c);}c.setAttribute('calcMode','auto');c.setAttribute('fullCalcOnLoad','1');c.setAttribute('forceFullCalc','1');}
+function serialize(x){return new XMLSerializer().serializeToString(x);}
+function daysToSessions(raw,rows){let wanted=new Set(rows.flatMap(g=>g.ids)),events=raw.events.filter(e=>wanted.has(e.id)),active=new Map(),sessions=[];for(const e of events){let s=active.get(e.employeeId);if(e.action==='IN'){if(s)throw Error('IN مكرر');active.set(e.employeeId,{first:e,last:null,events:[e],pauses:[],pause:null});}else{if(!s)throw Error('حدث دون حضور');s.events.push(e);if(e.action==='BREAK_START'){if(s.pause)throw Error('استراحة مكررة');s.pause=e;}else if(e.action==='BREAK_END'){if(!s.pause||reasonCode(s.pause)!==reasonCode(e))throw Error('سبب توقف غير مطابق');s.pauses.push([s.pause,e]);s.pause=null;}else if(e.action==='OUT'){if(s.pause)throw Error('استراحة غير منتهية');s.last=e;sessions.push(s);active.delete(e.employeeId);}else throw Error('حدث غير معروف');}}
+ if(active.size||sessions.reduce((a,s)=>a+s.events.length,0)!==events.length)throw Error('وردية غير مكتملة');return {events,sessions};}
+async function importPayrollCopy(file,raw,batch){
+ let selected=eligibleG6(batch);if(!selected.length)throw Error('لا توجد أيام جديدة مؤهلة للمراجعة');if(selected.some(g=>g.open||g.reasons[4]>0))throw Error('يوم غير مكتمل');
+ let {events,sessions}=daysToSessions(raw,selected),{book,parts}=await openPackage(file,['V31Events','V31Sessions','V31Daily']);requireProtectedImport(book,parts);let ev=parts.V31Events.doc,se=parts.V31Sessions.doc,dy=parts.V31Daily.doc;
+ // Fixed workbook caps; avoid writing beyond prefilled formulas.
+ if(!nodes(ev,'f').some(f=>f.textContent.includes('$A$20004')))throw Error('استخدم Payroll Master من الحزمة المبسطة الجديدة');
+ if(!capacityG6(parts,batch).ok)throw Error('السعة غير كافية؛ لم تُنشأ نسخة.');let eventRows=freeRows(ev,5,20004,'ABCDEFGHI',events.length),sessionRows=freeRows(se,5,6204,'AB',sessions.length),dailyRows=freeRows(dy,5,3104,'AB',selected.length);let er=new Map(),sr=new Map();
+ for(let [i,e] of events.entries()){
+  let r=eventRows[i],t=Date.parse(e.utc);er.set(e.id,r);writeRow(ev,r,[e.id,e.seq,e.employeeId,e.action,e.breakReason??'',epoch+t/DAY,e.local,t,e.device]);
+  let compare=[`A${r}=${fxQuote(e.id)}`,`B${r}=${e.seq}`,`C${r}=${fxQuote(e.employeeId)}`,`D${r}=${fxQuote(e.action)}`,`E${r}=${fxQuote(e.breakReason??'')}`,`G${r}=${fxQuote(e.local)}`,`H${r}=${t}`,`I${r}=${fxQuote(e.device)}`,`COUNTIF($A$5:$A$20004,A${r})=1`,`COUNTIF($B$5:$B$20004,B${r})=1`];setFx(ev,r,'J',`IF(AND(${compare.join(',')}),"OK","BLOCK")`);
+ }
+ for(let [i,s] of sessions.entries()){
+  let r=sessionRows[i],a=er.get(s.first.id),b=er.get(s.last.id),id=s.first.id,date=dateSerial(s.first.date);sr.set(id,{r,employee:s.first.employeeId,date,a,b});writeRow(se,r,[id,s.first.employeeId,date,s.first.local,s.last.local]);setFx(se,r,'F',`(V31Events!H${b}-V31Events!H${a})/1000`);
+  for(let [j,reason] of V32_REASONS.entries()){let items=s.pauses.filter(([x])=>reasonCode(x)===reason).map(([x,y])=>`(V31Events!H${er.get(y.id)}-V31Events!H${er.get(x.id)})/1000`);setFx(se,r,String.fromCharCode(71+j),items.join('+')||'0');}
+  setFx(se,r,'L',`IF(A${r}="","",F${r}-SUM(G${r}:K${r}))`);let checks=s.events.map(e=>`V31Events!J${er.get(e.id)}="OK"`);setFx(se,r,'M',`IF(AND(${checks.join(',')},A${r}=V31Events!A${a},B${r}=V31Events!C${a},C${r}=${date},D${r}=V31Events!G${a},E${r}=V31Events!G${b},COUNTIF($A$5:$A$6204,A${r})=1,MIN(F${r}:K${r})>=0,L${r}>0,N${r}=${fxQuote(s.events.map(e=>e.id).join('; '))}),"OK","BLOCK")`);putCell(se,r,'N',s.events.map(e=>e.id).join('; '),{styleFrom:'N5'});
+ }
+ for(let [i,g] of selected.entries()){
+  let r=dailyRows[i],date=dateSerial(g.date),ss=[...sr.values()].filter(x=>x.employee===g.employee&&x.date===date);if(ss.length!==g.sessions)throw Error('عدد الورديات غير مطابق');let a=ss[0].a,b=ss.at(-1).b;putCell(dy,r,'A',g.employee,{styleFrom:'A5'});putCell(dy,r,'B',date,{styleFrom:'B5'});let sc=setFx(dy,r,'C',`(V31Events!H${b}-V31Events!H${a})/1000`);let cv=dy.createElementNS(SX,'v');cv.textContent=String(g.span/1000);sc.append(cv);for(let col of 'MNOPQRSTU')putCell(dy,r,col,'');
+  // D:L and V:X already contain the reviewed formulas, so don't overwrite them.
+  for(let c of 'DEFGHIJKLVWX')if(!nodes(findCell(dy,c+r)||dy.createElementNS(SX,'c'),'f').length)throw Error('معادلة اليوم ناقصة '+c+r);
+ }
+ recalc(book);let changes=new Map([['xl/workbook.xml',serialize(book)],...Object.values(parts).map(x=>[x.path,serialize(x.doc)])]);return {blob:await packageCopy(file,changes),days:selected.length,sessions:sessions.length,events:events.length};
+}
+async function importV8DraftCopy(file,result){let salary=result.out.salary,pay=result.out.v8Payment;if(!salary.length&&!pay.length)throw Error('لا توجد مسودات مالية مؤهلة؛ لم تُنشأ نسخة جديدة.');let {book,parts}=await openPackage(file,['Payroll','Payments']);requireProtectedImport(book,parts);let pr=parts.Payroll.doc,pa=parts.Payments.doc;let sr=freeRows(pr,5,1204,'ABCDEFGHIL',salary.length),pp=freeRows(pa,5,3604,'ABCDEFGHIJK',pay.length);
+ for(let [i,vals] of salary.entries()){let r=sr[i];for(let c of 'JKMNO')if(!nodes(findCell(pr,c+r)||pr.createElementNS(SX,'c'),'f').length)throw Error('معادلة V8 ناقصة '+c+r);writeRow(pr,r,vals);putCell(pr,r,'L','معلق',{styleFrom:'L5'});}
+ for(let [i,vals] of pay.entries()){let r=pp[i];for(let c of 'LM')if(!nodes(findCell(pa,c+r)||pa.createElementNS(SX,'c'),'f').length)throw Error('معادلة V8 ناقصة '+c+r);let v=[...vals];v[7]='معلق';writeRow(pa,r,v);}
+ recalc(book);let changes=new Map([['xl/workbook.xml',serialize(book)],...Object.values(parts).map(x=>[x.path,serialize(x.doc)])]);return {blob:await packageCopy(file,changes),salary:salary.length,pay:pay.length};}
+function hasV8Drafts(r){return Boolean(r?.out?.salary?.length||r?.out?.v8Payment?.length);}
+function saveXlsx(name,blob){let u=URL.createObjectURL(blob),a=document.createElement('a');a.href=u;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(u),2000);}
+$('copyPayroll').onclick=async()=>{const generation=sourceGeneration;try{$('copyPayroll').disabled=true;if(!v32Batch||!v32Context)throw Error('نفّذ فحص الدفعة');let ctx=v32Context,batch=v32Batch;if(await hashFile(ctx.payrollFile)!==report?.source?.payroll?.sha256||await hashFile($('events').files[0])!==report?.source?.events?.sha256)throw Error('تغير أحد مصادر الحضور منذ الفحص؛ أعد الفحص');let r=await importPayrollCopy(ctx.payrollFile,ctx.raw,batch);if(!currentSource(generation)||ctx!==v32Context||batch!==v32Batch)throw Error('تغير المصدر أثناء إنشاء النسخة؛ أعد الفحص');saveXlsx('Payroll_Master_TEST_ONLY_UPDATED.xlsx',r.blob);$('copyStatus').textContent=`تم إنشاء نسخة محلية: ${r.days} أيام، ${r.sessions} ورديات، ${r.events} أحداث. افتح النسخة في Excel Online ثم راجع V31Daily. لا اعتماد.`;}catch(e){$('copyStatus').textContent='لم يتم التعديل: '+e.message;}finally{$('copyPayroll').disabled=true;if(v32Context&&v32Batch)await showCapacityG6(v32Context,v32Batch);}};
+$('copyV8').onclick=async()=>{const generation=sourceGeneration,checkedReport=report;try{$('copyV8').disabled=true;if(!checkedReport||!v32Context)throw Error('نفّذ الفحص');let f=$('v8').files[0];if(!f||await hashFile(f)!==report.source.v8.sha256)throw Error('تغير الملف منذ الفحص؛ أعد الفحص');if(await hashFile($('payroll').files[0])!==report.source.payroll.sha256)throw Error('تغير مصدر الرواتب؛ أعد الفحص');if(!currentSource(generation)||checkedReport!==report)throw Error('تغير المصدر؛ أعد الفحص');let r=await importV8DraftCopy(f,checkedReport);if(!currentSource(generation)||checkedReport!==report)throw Error('تغير المصدر أثناء إنشاء النسخة؛ أعد الفحص');saveXlsx('Restaurant_V8_TEST_ONLY_UPDATED.xlsx',r.blob);$('copyStatus').textContent=`نسخة V8 محلية: ${r.salary} كشف معلق، ${r.pay} دفع معلق. لا ترحيل.`;}catch(e){$('copyStatus').textContent='لم يتم التعديل: '+e.message;}finally{$('copyV8').disabled=!v32Context||!hasV8Drafts(report);}};
+// Changing selected files invalidates the inspected context (no stale imports).
+for(const id of ['v8','payroll','payment','chron','events','history','prior32'])$(id).addEventListener('change',()=>{sourceGeneration++;$('copyV8').disabled=true;$('dailyCsv').disabled=true;for(const k of ['exports','results','stats','dailyRows','batch32rows'])$(k).replaceChildren();$('status').textContent='تغير المصدر؛ أعد الفحص العام.';$('batch32status').textContent='تغير المصدر؛ أعد فحص الدفعة.';$('copyPayroll').disabled=true;$('capacityG6').textContent='تغير المصدر؛ أعد فحص السعة.';report=null;v32Context=null;v32Batch=null;$('run32').disabled=true;$('report').disabled=true;$('snap32').disabled=true;$('tsv32').disabled=true;$('copyStatus').textContent='تغير مصدر؛ أعد الفحص.';});
+
+// G6.3: one monthly liability per employee; only complete, approved, non-overlapping source parts.
+const monthBoundsG63=n=>{if(!Number.isInteger(n)||n<25569||n>2958465)return null;try{let d=new Date((n-epoch)*DAY);d.setUTCDate(1);let first=Math.round(d.getTime()/DAY+epoch);d.setUTCMonth(d.getUTCMonth()+1);return [first,Math.round(d.getTime()/DAY+epoch)-1]}catch{return null}};
+function monthlyG63(pr,ap,vr,sameEmp,asOf=dateSerial(new Date(Date.now()+10800000).toISOString().slice(0,10))){
+ const groups=new Map(),findings=[],salary=[],links=[],byPart=new Map();
+ const fail=(id,reason)=>findings.push({route:'Payroll → V8',id,status:'BLOCK',reason});
+ const audit=(id,status,reason)=>findings.push({route:'Payroll → V8',id,status,reason});
+ const validId=x=>!!txt(x)&&!testId(x);
+ for(const r of pr){let b=monthBoundsG63(num(r.B));if(!b||!Number.isInteger(num(r.C))||num(r.C)<num(r.B)||num(r.C)>b[1]||!txt(r.D)){fail(r.A,'تاريخ أو نطاق كشف غير صالح؛ لا تجميع');continue}let key=JSON.stringify([r.D,b[0]]);if(!groups.has(key))groups.set(key,{employee:r.D,start:b[0],end:b[1],parts:[]});groups.get(key).parts.push(r)}
+ for(const g of groups.values()){
+  const {employee,start,end}=g,parts=g.parts.sort((a,b)=>num(a.B)-num(b.B)||txt(a.A).localeCompare(txt(b.A))),why=[];let cursor=start;
+  if(!sameEmp(employee)||!validId(employee))why.push('الموظف غير مطابق أو تجريبي');
+  if(end>=asOf)why.push('الشهر لم ينته بعد');
+  // Any malformed or cross-month row for this employee blocks a potentially ambiguous period.
+  if(pr.some(r=>r.D===employee&&(!monthBoundsG63(num(r.B))||!Number.isInteger(num(r.C))||num(r.C)<num(r.B)||num(r.C)>monthBoundsG63(num(r.B))[1])))why.push('كشف غير صالح لنفس الموظف يحتاج مراجعة');
+  const totals=[0,0,0,0,0,0],proof=[];
+  for(const r of parts){let id=r.A,a=ap.filter(x=>txt(x.A)===txt(id)),b=num(r.B),e=num(r.C),v=['I','J','K','L','M','N'].map(c=>num(r[c]));
+   if(!validId(id)||testId(r.V)||pr.filter(x=>txt(x.A)===txt(id)).length!==1)why.push('كشف تجريبي أو معرف مكرر: '+id);
+   if(b!==cursor)why.push('تداخل أو نقص تغطية الشهر: '+id);cursor=e+1;
+   if(r.R!=='APPROVED'||r.S!=='OK'||!txt(r.O)||!txt(r.P)||txt(r.O)===txt(r.P)||!Number.isInteger(num(r.Q))||num(r.Q)<=e||num(r.Q)>asOf)why.push('اعتماد غير صالح: '+id);
+   if(a.length!==1||a[0].O!=='OK'||a[0].N!=='APPROVED'||a[0].B!==employee||a[0].J!==r.O||a[0].K!==r.P||!txt(a[0].M)||testId(a[0].M)||!eq(a[0].C,b)||!eq(a[0].D,e)||!eq(a[0].L,r.Q)||!['E','F','G','H','I'].every((c,i)=>eq(a[0][c],v[[0,2,3,4,5][i]])))why.push('لقطة الاعتماد غير مطابقة: '+id);
+   if(v.some(x=>!Number.isFinite(x)||x<0)||!eq(v[0]+v[2]+v[3]-v[4],v[5])||(v[1]===0&&v[2]!==0)||[0,2,3,4,5].some(i=>!eq(v[i],cents(v[i])/100)))why.push('قيم الراتب غير مطابقة أو دقة غير مدعومة: '+id);
+   if(v[4]>0)why.push('تصنيف الخصم المحاسبي معلق: '+id);
+   v.forEach((x,i)=>totals[i]+=i===1?x:cents(x));proof.push([id,b,e,...v,txt(r.O),txt(r.P),num(r.Q),txt(a[0]?.M),txt(r.AC)]);
+  }
+  if(cursor!==end+1)why.push('الشهر غير مكتمل');
+  const [base,hours,ot,bonus,ded,net]=totals.map((v,i)=>i===1?v:v/100),rate=hours?ot/hours:0;
+  if(![base,hours,ot,bonus,ded,net,rate].every(Number.isFinite)||!eq(base+bonus+hours*rate-ded,net))why.push('فرق تجميع أو تقريب');
+  if(why.length){parts.forEach(r=>fail(r.A,[...new Set(why)].join('؛ ')));continue}
+  // Full period retains its original ID. Split month ID binds exact sorted snapshots to the liability.
+  const digest=sha256(new TextEncoder().encode(JSON.stringify([employee,start,end,proof]))),id=parts.length===1?parts[0].A:'MONTH-'+digest;
+  const values=[id,start,employee,base,0,bonus,ded,hours,rate];
+  let sameMonth=vr.filter(x=>x.C===employee&&monthBoundsG63(num(x.B))?.[0]===start),sameId=vr.filter(x=>txt(x.A)===txt(id));
+  if(vr.some(x=>x.C===employee&&!monthBoundsG63(num(x.B)))){parts.forEach(r=>fail(r.A,'تاريخ راتب V8 غير صالح؛ راجع قبل النقل'));continue}
+  let existingRow=null;
+  if(sameMonth.length||sameId.length){if(sameMonth.length===1&&sameId.length===1&&sameMonth[0]===sameId[0]&&eq(sameId[0].B,start)&&['D','E','F','G','H','I'].every((c,i)=>eq(sameId[0][c],values[i+3]))&&eq(sameId[0].J,ot)&&eq(sameId[0].K,net)&&['معلق','معتمد'].includes(sameId[0].L)){existingRow=sameId[0];audit(id,'REVIEW','الكشف الشهري موجود ومطابق؛ لا تنشئ نسخة ثانية');}else{parts.forEach(r=>fail(r.A,'تعارض مع كشف V8 موجود؛ لا تكرار أو تعديل تلقائي'));continue}}
+  else{if(vr.some(x=>parts.some(r=>txt(r.A)===txt(x.A)))){parts.forEach(r=>fail(r.A,'أحد الأجزاء موجود في V8؛ لا تجميع فوق كشف سابق'));continue}salary.push(values);audit(id,'DRAFT','كشف شهري واحد معلق؛ مراجعة المحاسب واعتماد V8 مطلوبان')}
+  const link={id,employee,start,end,digest,parts:proof.map(x=>({id:x[0],start:x[1],end:x[2],base:x[3],hours:x[4],overtime:x[5],bonus:x[6],deduction:x[7],net:x[8],reviewer:x[9],approver:x[10],approvedDate:x[11],evidence:x[12],contract:x[13]})),net,existing:!!existingRow};links.push(link);
+  for(const r of parts)byPart.set(r.A,{id,parts:parts.map(x=>x.A),existingRow,net,partNet:num(r.N)});
+ }
+ return {salary,findings,links,byPart};
+}
+
+
+// TC V4 local snapshot handoff; explicit confirmation, no overwrite or payment approval.
+if(typeof location!=='undefined'&&location.protocol==='http:'&&location.hostname==='127.0.0.1'){
+ const panel=document.createElement('div');panel.className='notice';const b=document.createElement('button');b.textContent='تحميل لقطة TimeClock المحلية';const msg=document.createElement('span');const back=document.createElement('a');back.href='TimeClock.html';back.textContent='عودة إلى TimeClock';panel.append(b,msg,document.createTextNode(' | '),back);$('events').parentElement.append(panel);
+ b.onclick=()=>{try{const raw=localStorage.getItem('BS_TC_LOCAL_HANDOFF_V4');if(!raw)throw Error('لا توجد لقطة محلية؛ افتح TimeClock وأرسلها');let t=JSON.parse(raw);if(!Number.isFinite(t.created)||Date.now()-t.created>30*60*1000||Date.now()<t.created)throw Error('انتهت صلاحية اللقطة؛ أرسلها من جديد');if(typeof t.body!=='string'||sha256(new TextEncoder().encode(t.body))!==t.digest)throw Error('اللقطة غير مطابقة');let a=JSON.parse(t.body);if(a.manager||a.employees?.some(x=>x.pin)||a.seq!==a.events?.length||!Array.isArray(a.employees))throw Error('لقطة غير صالحة');if($('events').files.length&&!confirm('استبدال مصدر JSON المحدد؟'))return;let dt=new DataTransfer();dt.items.add(new File([t.body],'BabaSultan_Local_Sync_Events.json',{type:'application/json'}));$('events').files=dt.files;$('events').dispatchEvent(new Event('change'));localStorage.removeItem('BS_TC_LOCAL_HANDOFF_V4');msg.textContent=' تم تحميل '+a.seq+' حركة للفحص فقط؛ اختر أحدث المصنفات.'; }catch(e){msg.textContent=' '+e.message;}};
+}
+
+// G7.2 POS → V8: write only review-copy preparation and lot-allocation rows.
+// FEFO decisions and approvals are intentionally left blank for a human reviewer.
+// G7.2 POS → V8: write only review-copy preparation and lot-allocation rows.
+// FEFO decisions and approvals are intentionally left blank for a human reviewer.
+function posCleanField(v){return String(v??'').normalize('NFKC').replace(/[\u200B-\u200F\u202A-\u202E\u2060\uFEFF]/g,'').replace(/\s+/g,' ').trim();}
+function posMethodKey(v){return posCleanField(v).toLocaleLowerCase('en-US');}
+function posResolvePaymentAccount(accounts,method){
+ let key=posMethodKey(method),matches=(accounts||[]).filter(r=>posMethodKey(r.C)===key);
+ if(matches.length!==1)throw Error('V8 payment account missing or ambiguous for '+posCleanField(method));
+ let a=matches[0],id=posCleanField(a.A),kind=posMethodKey(a.D);
+ if(!/^[A-Z0-9][A-Z0-9._-]{0,39}$/.test(id)||!posCleanField(a.B)||!posCleanField(a.C)||!posCleanField(a.D))throw Error('V8 payment account fields invalid');
+ if(key==='cash'&&!/(cash|صندوق)/i.test(kind))throw Error('Cash method cannot map to a non-cash account');
+ if(key!=='cash'&&/(cash|صندوق)/i.test(kind))throw Error('Non-cash method cannot map to a cash account');
+ return a;
+}
+function posVerifyFormulaCoverage(doc,rows,columns){
+ let missing=[];for(let r of rows)for(let col of columns){let c=findCell(doc,col+r);if(!c||!nodes(c,'f').length)missing.push(col+r);}
+ if(missing.length)throw Error('Required V8 formulas missing: '+missing.slice(0,12).join(', '));
+ return rows.length*columns.length;
+}
+const posCanonical=x=>JSON.stringify(x,(_,v)=>v&&typeof v==='object'&&!Array.isArray(v)?Object.fromEntries(Object.keys(v).sort().map(k=>[k,v[k]])):v);
+let posContext=null;
+function posMessage(text,bad=false){$('posStatus').className='notice '+(bad?'bad':'good');$('posStatus').textContent=text}
+const POS_STATUS={PLACED:'بانتظار التحضير',KITCHEN:'تم التحضير',DELIVERED:'مباع',CANCEL_REVIEW:'تالف بعد التحضير'};
+const POS_ORDER_STATUS={PLACED:'جديد',KITCHEN:'قيد التحضير',DELIVERED:'قيد التحضير',CANCEL_REVIEW:'قيد التحضير'};
+const FEFO_EPS=0.000001;
+function posNum(v,label){let n=Number(v);if(!Number.isFinite(n)||n<=0)throw Error('قيمة كمية/تكلفة غير صحيحة: '+label);return n;}
+function posSame(a,b){return Math.abs(Number(a)-Number(b))<=FEFO_EPS;}
+function posDay(v,label){let n=dateSerial(v);if(!Number.isFinite(n))throw Error('تاريخ غير صالح: '+label);return n;}
+function posRowMap(rows,idCol='A'){let m=new Map();for(let r of rows){let id=txt(r[idCol]);if(!id)continue;if(m.has(id))throw Error('معرف مكرر في المصدر: '+id);m.set(id,r);}return m;}
+function posMapAdd(map,key,item,label){if(map.has(key))throw Error('تكرار '+label+': '+key);map.set(key,item);}
+function posPrepState(o){return o.status==='CANCEL_REVIEW'&&o.prepared_at?'CANCEL_REVIEW':o.status;}
+async function posPreview(file,payload){
+ let body=payload.snapshot;
+ if(body?.schema!=='BS-G7-POS-SNAPSHOT-1'||body.mode!==(location.port==='8767'?'clean':'test')||!Array.isArray(body.orders))throw Error('لقطة POS غير متوافقة');
+ if(sha256(new TextEncoder().encode(posCanonical(body)))!==payload.sha256)throw Error('بصمة لقطة POS مختلفة');
+ if(!body.inventory||!Array.isArray(body.inventory.prep_usage)||!Array.isArray(body.inventory.lot_issues))throw Error('لقطة المخزون G7.2 مفقودة؛ حدّث المحرك المحلي أولًا');
+ let sheets=['Orders','SaleLines','Receipts','Accounts','Products','RecipeVersions','PrepUsage','LotIssues','FEFO_Review'];
+ let v=await readXlsx(file,sheets),{book,parts}=await openPackage(file,sheets);
+ requireProtectedImport(book,parts);
+ let caps={Orders:404,SaleLines:804,Receipts:704,PrepUsage:1204,LotIssues:1204,FEFO_Review:1204};
+ for(let n of Object.keys(caps))if(v[n].some(r=>r._row>caps[n]))throw Error('بيانات خارج السعة المدعومة: '+n);
+ let collections={Orders:[],SaleLines:[],Receipts:[],PrepUsage:[],LotIssues:[],FEFO_Review:[]};
+ let updates={Orders:[],SaleLines:[]};
+ let seen=Object.fromEntries(Object.keys(collections).map(n=>[n,posRowMap(v[n])]));
+ let lineById=new Map(),orderById=new Map(),prepById=new Map(),issueById=new Map(),
+     prepRowByLineIng=new Map(),issueQtyByPrep=new Map(),issueCostByPrep=new Map();
+ let findings=[],newOrders=0,existing=0,receipts=0,prepNew=0,issuesNew=0,ordersUpdated=0,linesUpdated=0;
+ let sourceSha=await hashFile(file);
+ if(!body.source_sha256||sourceSha!==body.source_sha256)
+  throw Error('الملف المختار لا يطابق أحدث نسخة V8 التي استوردها POS؛ اختر نفس الملف الأخير من Home ثم أعد الفحص');
+ for(let o of body.orders){
+  if(!/^BSO-[0-9A-F]{24}$/.test(o.id)||!['PLACED','KITCHEN','DELIVERED','CANCELLED','CANCEL_REVIEW'].includes(o.status)||!Array.isArray(o.lines))throw Error('طلب POS غير صالح');
+  if(orderById.has(o.id))throw Error('طلب مكرر في لقطة POS: '+o.id);orderById.set(o.id,o);
+  for(let line of o.lines){if(lineById.has(line.id))throw Error('بند مكرر في لقطة POS: '+line.id);lineById.set(line.id,{line,order:o});}
+ }
+ let preparedOrders=new Map();
+ for(let o of body.orders){
+  let prepared=['KITCHEN','DELIVERED'].includes(o.status)||(o.status==='CANCEL_REVIEW'&&Boolean(o.prepared_at));
+  if(o.status==='CANCEL_REVIEW'&&!o.prepared_at){findings.push({order:o.id,status:o.status,excel:'MANUAL CANCELLATION REVIEW',inventory:'NO PREPARATION EVENT; NO STOCK ISSUE'});continue;}
+  if(o.status==='CANCELLED'){findings.push({order:o.id,status:o.status,excel:'MANUAL CANCELLATION REVIEW',inventory:'UNPREPARED; NO STOCK ISSUE'});continue;}
+  if(o.status==='KITCHEN'&&!o.prepared_at)throw Error('طلب بالمطبخ بلا توقيت تحضير: '+o.id);
+  if(prepared){
+   if(!o.prepared_at||!Number.isFinite(Date.parse(o.prepared_at)))throw Error('وقت التحضير ناقص أو غير صالح: '+o.id);
+   preparedOrders.set(o.id,o);
+  }
+  let orderRows=seen.Orders.has(o.id)?[seen.Orders.get(o.id)]:[];
+  if(orderRows.length&&orderRows[0]._row===undefined)throw Error('تعذر تحديد صف طلب موجود: '+o.id);
+  if(!orderRows.length&&o.source_hash!==sourceSha){
+   // Inventory-only V8 edits (for example a corrected lot expiry) may follow a POS order.
+   // Permit transfer only when the frozen product/price/recipe catalog is unchanged.
+   if(!o.catalog_hash||!body.catalog_hash||o.catalog_hash!==body.catalog_hash)
+    throw Error('تغير كتالوج المنتجات أو الأسعار أو الوصفات بعد تسجيل الطلب؛ أوقف النقل وراجع نسخة الطلب مع المالك');
+   findings.push({order:o.id,status:o.status,excel:'V8 SOURCE UPDATED AFTER ORDER — FROZEN CATALOG HASH MATCHED',
+    inventory:'LATEST IMPORTED V8 LOT DATA USED; FROZEN ORDER RECIPE WILL BE VERIFIED'});
+  }
+  let type={DINE_IN:'صالة',TAKEAWAY:'سفري',DELIVERY:'توصيل'}[o.kind];
+  if(!type||!o.cashier||!o.shift||!Number.isSafeInteger(o.total_cents))throw Error('طلب ناقص');
+  let targetOrder=POS_ORDER_STATUS[o.status]||'جديد';
+  if(orderRows.length){
+   let r=orderRows[0];if(r.C!==type||r.D!==o.cashier)throw Error('تعارض مع طلب موجود: '+o.id);existing++;
+   let old=txt(r.E);
+   if(old!==targetOrder){
+    if(old==='جديد'&&targetOrder==='قيد التحضير') {updates.Orders.push({id:o.id,row:r._row,values:{E:'قيد التحضير'}});ordersUpdated++;}
+    else if(old==='قيد التحضير'&&targetOrder==='جديد') {/* Never regress Excel state. */}
+    else if(old==='مكتمل'&&targetOrder==='قيد التحضير')findings.push({order:o.id,status:o.status,excel:'V8 ALREADY COMPLETE — NOT OVERWRITTEN',inventory:'REVIEW COPY CONTAINS PREP RECORDS'});
+    else if(old==='ملغى'&&prepared)throw Error('مصنف V8 يعتبر الطلب ملغى رغم وجود تحضير فعلي: '+o.id);
+    else if(!['مكتمل','ملغى'].includes(old))throw Error('تعارض حالة طلب V8: '+o.id+' ('+old+' → '+targetOrder+')');
+   }
+  } else {
+   collections.Orders.push({id:o.id,values:{A:o.id,B:posDay(o.created.slice(0,10),'order date'),C:type,D:o.cashier,E:targetOrder,F:0}});newOrders++;
+  }
+  let sum=0;
+  for(let line of o.lines){
+   if(!/^BSL-[0-9A-F]{20}$/.test(line.id)||!Number.isInteger(line.qty)||line.qty<=0||!Number.isInteger(line.price_cents)||line.price_cents<=0||!Array.isArray(line.recipe))throw Error('بند POS غير صالح: '+line.id);
+   let frozen=v.RecipeVersions.filter(r=>r.B===line.sku&&txt(r.C)===line.recipe_version&&r.G==='معتمد');
+   let expectedRecipe=frozen.map(r=>({ingredient:txt(r.D),qty:Number(r.E)})).sort((a,b)=>a.ingredient.localeCompare(b.ingredient));
+   let actualRecipe=line.recipe.map(r=>({ingredient:txt(r.ingredient),qty:Number(r.qty)})).sort((a,b)=>a.ingredient.localeCompare(b.ingredient));
+   if(!frozen.length||expectedRecipe.length!==actualRecipe.length||expectedRecipe.some((r,i)=>r.ingredient!==actualRecipe[i].ingredient||!posSame(r.qty,actualRecipe[i].qty)))throw Error('نسخة وصفة مفقودة أو لا تطابق اللقطة المجمدة: '+line.id);
+   let old=seen.SaleLines.get(line.id),desiredStatus=POS_STATUS[o.status]||'بانتظار التحضير';
+   if(old){
+    if(old.B!==o.id||old.C!==line.sku||Number(old.D)!==line.qty||!posSame(old.E,line.price_cents/100)||txt(old.O)!==line.recipe_version)throw Error('تعارض بند موجود: '+line.id);
+    let previous=txt(old.F);
+    if(previous!==desiredStatus){
+     let allowed=(previous==='بانتظار التحضير'&&['تم التحضير','مباع','تالف بعد التحضير'].includes(desiredStatus))||
+                 (previous==='تم التحضير'&&['مباع','تالف بعد التحضير'].includes(desiredStatus));
+     if(allowed){updates.SaleLines.push({id:line.id,row:old._row,values:{F:desiredStatus}});linesUpdated++;}
+     else if(!(['مباع','تالف بعد التحضير'].includes(previous)&&desiredStatus==='تم التحضير'))throw Error('تعارض حالة بند V8: '+line.id+' ('+previous+' → '+desiredStatus+')');
+    }
+   } else if(orderRows.length)throw Error('طلب موجود بلا بند متوقع: '+line.id);
+   else collections.SaleLines.push({id:line.id,values:{A:line.id,B:o.id,C:line.sku,D:line.qty,E:line.price_cents/100,F:desiredStatus,O:line.recipe_version}});
+   sum+=line.qty*line.price_cents;
+  }
+  if(sum!==o.total_cents)throw Error('مجموع POS لا يطابق البنود: '+o.id);
+  if(!['CANCEL_REVIEW','CANCELLED'].includes(o.status))for(let pay of o.payments||[]){
+   if(pay.state!=='VERIFIED')continue;
+   let old=seen.Receipts.get(pay.id);
+   if(old){if(old.E!==o.id||!posSame(old.F,pay.amount_cents/100)||txt(old.I)!==pay.reference)throw Error('تعارض تحصيل: '+pay.id);continue;}
+   let account=posResolvePaymentAccount(v.Accounts,pay.method);
+
+   collections.Receipts.push({id:pay.id,values:{A:pay.id,B:posDay(pay.created.slice(0,10),'receipt date'),C:account.A,D:'عميل',E:o.id,F:pay.amount_cents/100,H:pay.payer||'عميل',I:pay.reference||'',J:pay.evidence||'POS verification: '+pay.verified_by}});receipts++;
+  }
+  findings.push({order:o.id,status:o.status,payment:o.payment_state,return_requests:(o.returns||[]).map(r=>r.id),excel:'PENDING REVIEW — NOT COMPLETED',inventory:prepared?'PREP + LOT ISSUES PENDING HUMAN FEFO REVIEW':'NO STOCK ISSUE YET'});
+ }
+ // Validate the local preparation ledger as a closed, frozen chain before building V8 rows.
+ for(let p of body.inventory.prep_usage){
+  if(!/^G7-PREP-[0-9A-F]{20}$/.test(p.prep_id)||!preparedOrders.has(p.order_id))throw Error('PrepUsage لا يرتبط بطلب محضر معروف: '+p.prep_id);
+  let ref=lineById.get(p.line_id);if(!ref||ref.order.id!==p.order_id||!ref.line.recipe.some(x=>x.ingredient===p.ingredient))throw Error('PrepUsage source line/ingredient mismatch: '+p.prep_id);
+  let expected=posNum(p.qty_per_unit,p.prep_id+' qty/unit')*posNum(p.prepared_units,p.prep_id+' units');
+  if(!posSame(expected,p.consumed_qty)||Number(p.prepared_units)!==ref.line.qty||!posSame(p.qty_per_unit,ref.line.recipe.find(x=>x.ingredient===p.ingredient).qty))throw Error('PrepUsage quantity differs from the frozen recipe: '+p.prep_id);
+  if(!p.prep_date||!p.prepared_at||!Number.isFinite(Date.parse(p.prepared_at)))throw Error('PrepUsage date missing: '+p.prep_id);
+  posMapAdd(prepById,p.prep_id,p,'PrepUsage');posMapAdd(prepRowByLineIng,p.line_id+'|'+p.ingredient,p,'line ingredient');
+ }
+ for(let o of preparedOrders.values())for(let line of o.lines){
+  let items=body.inventory.prep_usage.filter(x=>x.order_id===o.id&&x.line_id===line.id);
+  let expected=[...line.recipe].sort((a,b)=>a.ingredient.localeCompare(b.ingredient));
+  let actual=items.map(x=>({ingredient:x.ingredient,qty:Number(x.qty_per_unit)})).sort((a,b)=>a.ingredient.localeCompare(b.ingredient));
+  if(expected.length!==actual.length||expected.some((x,i)=>x.ingredient!==actual[i].ingredient||!posSame(x.qty,actual[i].qty)))throw Error('تحضير المكونات غير مكتمل للبند: '+line.id);
+ }
+ for(let x of body.inventory.lot_issues){
+  if(!/^G7-ISS-[0-9A-F]{24}$/.test(x.issue_id)||!prepById.has(x.prep_id)||x.sync_state==='SOURCE_REJECTED'){
+   if(x.sync_state==='SOURCE_REJECTED'&&prepById.has(x.prep_id)){/* The rejected physical issue remains reserved; preserve it for manual review. */}
+   else throw Error('LotIssue لا يرتبط بسجل تحضير صالح: '+x.issue_id);
+  }
+  let p=prepById.get(x.prep_id);
+  if(!p||x.order_id!==p.order_id||x.line_id!==p.line_id||x.ingredient!==p.ingredient||x.issue_date!==p.prep_date)throw Error('LotIssue/PrepUsage reference mismatch: '+x.issue_id);
+  let q=posNum(x.qty,x.issue_id+' qty'),cost=Number(x.unit_cost);
+  if(!Number.isFinite(cost)||cost<0||!Number.isFinite(Number(x.amount))||!posSame(Number(x.amount),q*cost))throw Error('LotIssue amount/cost mismatch: '+x.issue_id);
+  issueQtyByPrep.set(x.prep_id,(issueQtyByPrep.get(x.prep_id)||0)+q);
+  issueCostByPrep.set(x.prep_id,(issueCostByPrep.get(x.prep_id)||0)+Number(x.amount));
+  posMapAdd(issueById,x.issue_id,x,'LotIssue');
+ }
+ for(let p of body.inventory.prep_usage){
+  let q=issueQtyByPrep.get(p.prep_id)||0,cost=issueCostByPrep.get(p.prep_id)||0;
+  if(!posSame(q,p.consumed_qty)||!posSame(cost,Number(p.consumed_cost))||!posSame(cost,q*Number(p.unit_cost)))throw Error('LotIssues do not fully reconcile to PrepUsage: '+p.prep_id);
+ }
+ // Existing rows are immutable identifiers. Only the two workflow statuses above may advance.
+ for(let p of body.inventory.prep_usage){
+  let values={A:p.prep_id,B:p.line_id,C:p.ingredient,D:posNum(p.qty_per_unit,p.prep_id+' quantity'),E:Number(p.unit_cost),L:posDay(p.prep_date,p.prep_id+' date')};
+  let old=seen.PrepUsage.get(p.prep_id);
+  if(old){if(old.B!==values.B||old.C!==values.C||!posSame(old.D,values.D)||!posSame(old.E,values.E)||Number(old.L)!==values.L)throw Error('تعارض PrepUsage موجود: '+p.prep_id);}
+  else collections.PrepUsage.push({id:p.prep_id,values});
+ }
+ for(let x of body.inventory.lot_issues){
+  let values={A:x.issue_id,B:posDay(x.issue_date,x.issue_id+' issue date'),C:'تحضير',D:x.prep_id,E:x.lot_id,G:posNum(x.qty,x.issue_id+' qty'),H:Number(x.unit_cost),J:'معلق'};
+  let old=seen.LotIssues.get(x.issue_id),review=seen.FEFO_Review.get(x.issue_id);
+  if(old){
+   if(old.C!==values.C||old.D!==values.D||old.E!==values.E||Number(old.B)!==values.B||!posSame(old.G,values.G)||!posSame(old.H,values.H))throw Error('تعارض LotIssue موجود: '+x.issue_id);
+   if(!review||review._row!==old._row||txt(review.A)!==x.issue_id)throw Error('FEFO_Review يجب أن يطابق LotIssues في الصف نفسه: '+x.issue_id);
+   const sourceStatus={SOURCE_PENDING:'معلق',SOURCE_APPROVED:'معتمد',SOURCE_REJECTED:'مرفوض'}[x.sync_state];
+   if(sourceStatus&&txt(old.J)!==sourceStatus)throw Error('حالة LotIssue في V8 لا تطابق آخر استيراد: '+x.issue_id);
+   if(txt(old.J)==='معتمد'){
+    let decision=txt(review.G),reviewer=txt(review.H),reason=txt(review.I);
+    if(!['مطابق','استثناء معتمد'].includes(decision)||!reviewer)throw Error('صرف معتمد بلا قرار FEFO واسم مراجع: '+x.issue_id);
+    if((decision==='استثناء معتمد'||x.fefo_exception_required)&&!reason)throw Error('استثناء FEFO يحتاج سببًا مسجلًا: '+x.issue_id);
+    if(x.fefo_exception_required&&decision!=='استثناء معتمد')throw Error('الدفعة بلا صلاحية تتطلب استثناء FEFO معتمدًا: '+x.issue_id);
+   }
+  }else{
+   collections.LotIssues.push({id:x.issue_id,values});
+   collections.FEFO_Review.push({id:x.issue_id,values:{A:x.issue_id}});
+  }
+ }
+ // For a local issue not yet copied, its companion FEFO row must also be unused on the exact same row.
+ let changes=['Orders','SaleLines','Receipts','PrepUsage','LotIssues','FEFO_Review'];
+ let need=Object.fromEntries(changes.map(n=>[n,collections[n].length]));
+ let inputCols={Orders:'ABCDEF',SaleLines:'ABCDFEO',Receipts:'ABCDEFHIJ',
+   PrepUsage:'ABCDEL',LotIssues:'ABCDEGHJ',FEFO_Review:'ABGHIL'};
+ let free={Orders:blankRowsG6(parts.Orders.doc,5,404,inputCols.Orders).length,
+   SaleLines:blankRowsG6(parts.SaleLines.doc,5,804,inputCols.SaleLines).length,
+   Receipts:blankRowsG6(parts.Receipts.doc,5,704,inputCols.Receipts).length,
+   PrepUsage:blankRowsG6(parts.PrepUsage.doc,5,1204,inputCols.PrepUsage).length,
+   LotIssues:blankRowsG6(parts.LotIssues.doc,5,1204,inputCols.LotIssues).length,
+   FEFO_Review:blankRowsG6(parts.FEFO_Review.doc,5,1204,inputCols.FEFO_Review).length};
+ if(need.LotIssues!==need.FEFO_Review)throw Error('عدد صفوف LotIssues وFEFO_Review يجب أن يتطابق');
+ for(let n of ['Orders','SaleLines','Receipts','PrepUsage'])if(need[n]>free[n])throw Error('السعة غير كافية في '+n+'؛ لا كتابة خارج الجدول. '+JSON.stringify({need,free}));
+ let lotFree=new Set(blankRowsG6(parts.LotIssues.doc,5,1204,inputCols.LotIssues));
+ let fefoFree=new Set(blankRowsG6(parts.FEFO_Review.doc,5,1204,inputCols.FEFO_Review));
+ let aligned=[...lotFree].filter(r=>fefoFree.has(r)).sort((a,b)=>a-b);
+ if(aligned.length<need.LotIssues)throw Error('لا توجد صفوف متطابقة فارغة في LotIssues وFEFO_Review');
+ if(need.LotIssues>free.LotIssues||need.FEFO_Review>free.FEFO_Review)throw Error('سعة دفعات FEFO غير كافية: '+JSON.stringify({need,free}));
+ return {body,bodyHash:payload.sha256,fileHash:sourceSha,collections,updates,need,free,aligned,
+   findings,existing,newOrders,receipts,prepNew:need.PrepUsage,issuesNew:need.LotIssues,
+   ordersUpdated,linesUpdated,preparedCount:preparedOrders.size};
+}
+$('posLoad').onclick=async()=>{posContext=null;$('posCopy').disabled=true;try{
+ const file=$('posV8').files[0];if(!file)throw Error('اختر أحدث Restaurant V8 المحمي');
+ posMessage('جارٍ فحص الطلبات والتحضير والدفعات ومراجعة FEFO…');
+ let response=await fetch('/api/sync/snapshot',{cache:'no-store'});if(!response.ok)throw Error('سجّل الدخول كمالك أو محاسب أو مدير من Home');let payload=await response.json();
+ let plan=await posPreview(file,payload);posContext={file,plan};
+ $('posCopy').disabled=!Object.values(plan.need).some(Boolean)&&!Object.values(plan.updates).some(x=>x.length);
+ posMessage('جديد: '+JSON.stringify(plan.need)+'؛ تحديث حالات: '+JSON.stringify({Orders:plan.ordersUpdated,SaleLines:plan.linesUpdated})+'؛ تحضير: '+plan.preparedCount+'؛ الموجود: '+plan.existing+'؛ لا اعتماد FEFO أو ترحيل مخزون/مال.');
+}catch(e){posMessage(e.message,true)}};
+$('posCopy').onclick=async()=>{let ctx=posContext;$('posCopy').disabled=true;try{
+ if(!ctx)throw Error('شغّل الفحص');
+ if(await hashFile(ctx.file)!==ctx.plan.fileHash)throw Error('تغير ملف V8 منذ الفحص');
+ let response=await fetch('/api/sync/snapshot',{cache:'no-store'});if(!response.ok)throw Error('انتهت صلاحية الدخول');let payload=await response.json();
+ if(payload.sha256!==ctx.plan.bodyHash)throw Error('تغيرت لقطة POS منذ الفحص؛ أعد الفحص');
+ let names=['Orders','SaleLines','Receipts','PrepUsage','LotIssues','FEFO_Review'];
+ let {book,parts}=await openPackage(ctx.file,names);requireProtectedImport(book,parts);
+ let changes=new Map();
+ const styles={Orders:'A5',SaleLines:'A5',Receipts:'A5',PrepUsage:'A5',LotIssues:'A5',FEFO_Review:'A5'};
+ for(let n of names){
+  let doc=parts[n].doc,items=ctx.plan.collections[n];
+  let cols=n==='Orders'?'ABCDEF':n==='SaleLines'?'ABCDFEO':n==='Receipts'?'ABCDEFHIJ':n==='PrepUsage'?'ABCDEL':n==='LotIssues'?'ABCDEGHJ':'ABGHIL';
+  let rows=n==='LotIssues'?ctx.plan.aligned:n==='FEFO_Review'?ctx.plan.aligned:freeRows(doc,5,({Orders:404,SaleLines:804,Receipts:704,PrepUsage:1204,LotIssues:1204,FEFO_Review:1204}[n]),cols,items.length);
+  for(let [i,item] of items.entries())for(let [col,val] of Object.entries(item.values)){
+   let cell=findCell(doc,col+rows[i]);if(!isInputBlank(cell))throw Error('تغيرت خلية الوجهة؛ أعد الفحص: '+n+'!'+col+rows[i]);
+   putCell(doc,rows[i],col,val,{styleFrom:col+'5'});
+  }
+  for(let item of (ctx.plan.updates[n]||[]))for(let [col,val] of Object.entries(item.values)){
+   let old=findCell(doc,col+item.row);if(!old||nodes(old,'f').length)throw Error('خلية حالة غير قابلة للتحديث في '+n+'!'+col+item.row);
+   putCell(doc,item.row,col,val,{styleFrom:col+'5'});
+  }
+  if(items.length||(ctx.plan.updates[n]||[]).length)changes.set(parts[n].path,serialize(doc));
+ }
+ recalc(book);changes.set('xl/workbook.xml',serialize(book));
+ let blob=await packageCopy(ctx.file,changes);
+ let copied=await readXlsx(blob,names);
+ let formulaChecks={PrepUsage:posVerifyFormulaCoverage((await openPackage(blob,['PrepUsage'])).parts.PrepUsage.doc,ctx.plan.collections.PrepUsage.map(x=>copied.PrepUsage.find(r=>r.A===x.id)?._row).filter(Boolean),'FGHIJK'),LotIssues:posVerifyFormulaCoverage((await openPackage(blob,['LotIssues'])).parts.LotIssues.doc,ctx.plan.collections.LotIssues.map(x=>copied.LotIssues.find(r=>r.A===x.id)?._row).filter(Boolean),'IKL'),FEFO_Review:posVerifyFormulaCoverage((await openPackage(blob,['FEFO_Review'])).parts.FEFO_Review.doc,ctx.plan.collections.FEFO_Review.map(x=>copied.FEFO_Review.find(r=>r.A===x.id)?._row).filter(Boolean),'CDEFJK')};
+ for(let n of names)for(let item of ctx.plan.collections[n])if(copied[n].filter(r=>r.A===item.id).length!==1)throw Error('نسخة المراجعة فشلت في فحص المعرفات: '+n+'/'+item.id);
+ for(let n of ['Orders','SaleLines'])for(let item of ctx.plan.updates[n]){let row=copied[n].find(r=>r.A===item.id);for(let [col,val] of Object.entries(item.values))if(!row||row[col]!==val)throw Error('تحديث حالة المراجعة لم يثبت: '+n+'/'+item.id);}
+ // The issue and FEFO companion rows must be physically identical, not just ID-linked.
+ for(let item of ctx.plan.collections.LotIssues){let a=copied.LotIssues.find(r=>r.A===item.id),b=copied.FEFO_Review.find(r=>r.A===item.id);if(!a||!b||a._row!==b._row||a.J!=='معلق')throw Error('ربط صف LotIssues/FEFO_Review غير سليم: '+item.id);}
+ let resultHash=await hashFile(blob),reviewCount=ctx.plan.collections.LotIssues.length;
+ let report={schema:'BS-G7_2-FEFO-REVIEW-1',mode:ctx.plan.body.mode,source_sha256:ctx.plan.fileHash,
+  snapshot_sha256:ctx.plan.bodyHash,review_copy_sha256:resultHash,need:ctx.plan.need,free:ctx.plan.free,
+  prepared_orders:ctx.plan.preparedCount,prep_usage_new:ctx.plan.prepNew,lot_issues_new:reviewCount,formula_cells_verified:formulaChecks,calculation:'AUTO FULL RECALC ON OPEN; Excel calculation not performed by SyncCenter',
+  fefo_decision:'NOT SET — HUMAN REVIEW REQUIRED',inventory_posted:false,financial_posted:false,
+  findings:ctx.plan.findings,posted:false};
+ download('BabaSultan_V8_G7_2_FEFO_REVIEW_TEST_ONLY.xlsx',blob,'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
+ download('BabaSultan_G7_2_FEFO_REVIEW_REPORT.json',JSON.stringify(report,null,2),'application/json');
+ posMessage('أُنشئت نسخة مراجعة FEFO: '+reviewCount+' صرف معلّق، '+ctx.plan.prepNew+' تحضير. القرارات والمراجع فارغة؛ لا ترحيل فعلي. '+resultHash.slice(0,16)+'…');
+ posContext=null;
+}catch(e){posMessage(e.message,true)}finally{$('posCopy').disabled=!posContext;}};
+</script></body></html>
