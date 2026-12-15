@@ -1,0 +1,14 @@
+{
+  "name": "baba-sultan-g8-browser-uat",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Isolated synthetic-data browser acceptance harness for G8 POS UI",
+  "scripts": {
+    "test": "playwright test",
+    "test:report": "playwright test --reporter=list,json",
+    "install:chromium": "playwright install chromium"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.66.0"
+  }
+}
