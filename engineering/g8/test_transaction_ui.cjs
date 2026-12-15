@@ -47,18 +47,18 @@ const wait=()=>new Promise(r=>setTimeout(r,25));
  ui=context();await wait();await ui.get('restorePrevious').onclick();assert.equal(server.orders.size,2);assert.equal(server.payments.size,3);assert.equal(storage.has('bs_pos_pending_sale_v1'),false);
  // Static UI contract checks: these complement (but do not replace) real-browser UAT.
  const sourceScript=html.split('<script>')[1].split('</script>')[0];
- const dataKeys=[...new Set([...html.matchAll(/\\bdata-key="([^"]+)"/g)].map(m=>m[1]))];
+ const dataKeys=[...new Set([...html.matchAll(/\bdata-key="([^"]+)"/g)].map(m=>m[1]))];
  const dictionaries=vm.runInContext("({ar:Object.keys(words.ar),so:Object.keys(words.so),en:Object.keys(words.en)})",ui.ctx);
  for(const language of ['ar','so','en']){
    for(const key of dataKeys)assert.ok(dictionaries[language].includes(key),language+' missing visible data-key translation: '+key);
  }
  const recoveryKeys=vm.runInContext("({ar:Object.keys(recoveryWords.ar),so:Object.keys(recoveryWords.so),en:Object.keys(recoveryWords.en)})",ui.ctx);
  for(const language of ['so','en'])assert.deepEqual(recoveryKeys.ar.slice().sort(),recoveryKeys[language].slice().sort(),'recovery translation keys must match for '+language);
- const ids=[...html.matchAll(/\\bid="([^"]+)"/g)].map(m=>m[1]);
+ const ids=[...html.matchAll(/\bid="([^"]+)"/g)].map(m=>m[1]);
  assert.equal(ids.length,new Set(ids).size,'HTML IDs must be unique');
  assert.ok(sourceScript.includes('i.disabled=Boolean(pendingSale)'),'cart quantity must lock during pending recovery');
  assert.ok(sourceScript.includes('b.disabled=Boolean(pendingSale)'),'cart removal must lock during pending recovery');
- assert.equal((sourceScript.match(/window\\.print\\(\\)/g)||[]).length,1,'printing must remain behind the explicit print action');
+ assert.equal((sourceScript.match(/window\.print\(\)/g)||[]).length,1,'printing must remain behind the explicit print action');
  assert.ok(html.includes('@media(max-width:1023px)'),'tablet/mobile breakpoint must remain present');
  assert.ok(html.includes('@media(max-width:600px)'),'small-screen breakpoint must remain present');
  assert.ok(html.includes('.browse{grid-column:1;grid-row:1}')&&html.includes('.cart-panel{grid-column:2;grid-row:1}'),'desktop products-left/cart-right contract must remain present');
