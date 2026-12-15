@@ -3,22 +3,40 @@ const { test, expect } = require('@playwright/test');
 const fs = require('node:fs');
 const path = require('node:path');
 
-const widths = [360, 390, 600, 768, 1024, 1280, 1440];
+const viewports = [
+  { width: 360, height: 800 }, { width: 390, height: 844 }, { width: 600, height: 900 },
+  { width: 768, height: 1024 }, { width: 1024, height: 768 },
+  { width: 1280, height: 800 }, { width: 1440, height: 900 }
+];
 const langs = ['ar', 'so', 'en'];
-const evidence = path.resolve(__dirname, '../../../../reports/evidence/g8-phase-4-automated');
+const evidence = path.resolve(__dirname, '../../../../reports/evidence/g8-phase-4');
 fs.mkdirSync(evidence, { recursive: true });
 
 test.beforeEach(async ({ page }) => {
   await page.addInitScript(() => localStorage.setItem('bs_pos_lang', 'en'));
 });
 
-for (const width of widths) {
+async function waitForScrollSettled(page) {
+  await page.evaluate(() => new Promise(resolve => {
+    let last = window.scrollY, stable = 0, attempts = 0;
+    const poll = () => {
+      const current = window.scrollY;
+      if (Math.abs(current - last) < 0.5) stable++;
+      else { last = current; stable = 0; }
+      if (stable >= 4 || attempts++ >= 80) return resolve();
+      setTimeout(poll, 50);
+    };
+    poll();
+  }));
+}
+
+for (const { width, height } of viewports) {
   for (const lang of langs) {
-    test(`visual ${width}px ${lang}`, async ({ page }, testInfo) => {
+    test(`visual ${width}x${height}px ${lang}`, async ({ page }, testInfo) => {
       const errors = [];
       page.on('pageerror', e => errors.push('pageerror: ' + e.message));
       page.on('console', msg => { if (msg.type() === 'error') errors.push('console: ' + msg.text()); });
-      await page.setViewportSize({ width, height: 900 });
+      await page.setViewportSize({ width, height });
       await page.goto('/POS.html');
       await expect(page.locator('#who')).toContainText('SYNTHETIC Cashier');
       await page.locator('#lang').selectOption(lang);
@@ -54,6 +72,10 @@ for (const width of widths) {
       if (width <= 1023) {
         expect(layout.browse.y).toBeLessThan(layout.cart.y);
         expect(layout.summaryVisible).toBeTruthy();
+        const undersizedButtons = await page.locator('button:visible').evaluateAll(buttons => buttons
+          .map(button => ({ name: button.innerText || button.getAttribute('aria-label') || button.id, box: button.getBoundingClientRect() }))
+          .filter(x => x.box.width < 40 || x.box.height < 40).map(x => x.name));
+        expect(undersizedButtons, `touch target smaller than 40px at ${width}x${height}`).toEqual([]);
         await page.locator('#mobileCartToggle').click();
         await expect(page.locator('#cartPanel')).not.toHaveClass(/collapsed/);
         await page.locator('#mobileCartToggle').click();
@@ -62,9 +84,11 @@ for (const width of widths) {
         expect(layout.browse.right).toBeLessThanOrEqual(layout.cart.x + 1);
         expect(layout.summaryVisible).toBeFalsy();
       }
+      await page.screenshot({ path: path.join(evidence, `${testInfo.project.name}-${width}x${height}-${lang}.png`) });
       await page.locator('#catalog .product').first().click();
       if (width <= 1023) {
         await page.locator('#mobileCartToggle').click();
+        await waitForScrollSettled(page);
       }
       await expect(page.locator('#lines .cart-line')).toHaveCount(1);
       await page.locator('#lines input[type=number]').fill('2');
@@ -74,23 +98,31 @@ for (const width of widths) {
       if (width <= 1023) {
         expect(summary).not.toBeNull();
         await page.locator('#place').scrollIntoViewIfNeeded();
-        // Scroll past the fixed summary's occlusion zone to verify checkout remains reachable.
-        await page.evaluate(() => window.scrollBy(0, 160));
+        // Move only far enough to clear the fixed summary, matching ordinary page scrolling.
+        await page.evaluate(() => {
+          const place = document.querySelector('#place').getBoundingClientRect();
+          const summary = document.querySelector('#mobileSummary').getBoundingClientRect();
+          const overlap = place.bottom - summary.top;
+          if (overlap > 0) window.scrollTo({ top: window.scrollY + overlap + 12, behavior: 'instant' });
+        });
         const cartControls = await page.evaluate(() => {
           const summary = document.querySelector('#mobileSummary').getBoundingClientRect();
           const total = document.querySelector('.total-row').getBoundingClientRect();
           const place = document.querySelector('#place').getBoundingClientRect();
           const intersects = rect => rect.left < summary.right && rect.right > summary.left && rect.top < summary.bottom && rect.bottom > summary.top;
-          return { totalCovered: intersects(total), placeCovered: intersects(place), placeVisible: place.top >= 0 && place.bottom <= innerHeight };
+          return {
+            totalCovered: intersects(total), placeCovered: intersects(place), placeVisible: place.top >= 0 && place.bottom <= innerHeight,
+            place: { top: place.top, bottom: place.bottom }, summary: { top: summary.top, bottom: summary.bottom }, scrollY,
+            maxScroll: document.documentElement.scrollHeight - innerHeight
+          };
         });
         expect(cartControls.totalCovered, `fixed summary covers total at ${width}px/${lang}`).toBeFalsy();
-        expect(cartControls.placeCovered, `fixed summary covers checkout control at ${width}px/${lang}`).toBeFalsy();
-        expect(cartControls.placeVisible, `checkout control not visible at ${width}px/${lang}`).toBeTruthy();
+        expect(cartControls.placeCovered, `fixed summary covers checkout control at ${width}px/${lang}: ${JSON.stringify(cartControls)}`).toBeFalsy();
+        expect(cartControls.placeVisible, `checkout control not visible at ${width}px/${lang}: ${JSON.stringify(cartControls)}`).toBeTruthy();
         await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight));
         const total = await page.locator('#mobileTotal').boundingBox();
         expect(total.y + total.height).toBeLessThanOrEqual(summary.y + summary.height + 1);
       }
-      await page.screenshot({ path: path.join(evidence, `${testInfo.project.name}-${width}-${lang}.png`), fullPage: true });
       expect(errors, errors.join('\n')).toEqual([]);
     });
   }
@@ -123,10 +155,13 @@ test('synthetic interactions, history details, and print previews', async ({ pag
   await expect(page.locator('#cartCount')).toHaveText('3');
   await qty.fill('1'); await qty.press('Tab');
   await expect(page.locator('#cartCount')).toHaveText('1');
+  await page.screenshot({ path: path.join(evidence, `${testInfo.project.name}-interaction-cart-en.png`), fullPage: true });
   await page.locator('#lines .remove').click();
   await expect(page.locator('#lines .cart-line')).toHaveCount(0);
   await page.locator('#kind').selectOption('TAKEAWAY');
   await expect(page.locator('#kind')).toHaveValue('TAKEAWAY');
+  await page.locator('#history [role="button"]').filter({ hasText: 'G8.20-SYNTHETIC-VERIFY-ORDER-001' }).click();
+  await expect(page.locator('#paymentList button')).toHaveCount(0);
   const row = page.locator('#history [role="button"]').filter({ hasText: 'G8.20-SYNTHETIC-ORDER-001' });
   await row.click();
   await expect(page.locator('#selection')).toContainText('G8.20-SYNTHETIC-ORDER-001');
@@ -178,4 +213,124 @@ test('synthetic interactions, history details, and print previews', async ({ pag
   expect(stats.refusedMutations).toBe(0);
   expect(stats.printLogRequests).toBe(initialPrintLogs + 2);
   expect(errors, errors.join('\n')).toEqual([]);
+});
+
+test('pending sale recovery restores the existing synthetic operation and keeps cart locked', async ({ context }, testInfo) => {
+  const recoveryPage = await context.newPage();
+  const errors = [];
+  const initialOperationLookups = await recoveryPage.request.get('/__fixture__/stats').then(r => r.json()).then(v => v.operationLookups || 0);
+  recoveryPage.on('pageerror', e => errors.push(e.message));
+  recoveryPage.on('console', msg => { if (msg.type() === 'error') errors.push(msg.text()); });
+  await recoveryPage.setViewportSize({ width: 390, height: 844 });
+  const pending = {
+    version: 1,
+    type: 'checkout',
+    orderKey: 'G8.20-SYNTHETIC-IDEMPOTENCY-001',
+    orderPayload: {
+      idem: 'G8.20-SYNTHETIC-IDEMPOTENCY-001', kind: 'DINE_IN', shift: 'SHIFT-G8-PH4-SYNTHETIC',
+      status: 'PLACED', catalog_hash: 'SYNTHETIC-CATALOG-ONLY', lines: [{ sku: 'SYN-QA-TEA', qty: 1 }]
+    },
+    orderId: 'G8.20-SYNTHETIC-ORDER-001',
+    paymentKey: 'G8.20-SYNTHETIC-PAYMENTKEY-001',
+    amountCents: 1375, method: 'Cash', phase: 'PAYMENT_PENDING', createdAt: '2026-12-15T12:00:00+03:00'
+  };
+  await recoveryPage.addInitScript(value => {
+    localStorage.setItem('bs_pos_pending_sale_v1', JSON.stringify(value));
+    localStorage.setItem('bs_pos_lang', 'en');
+  }, pending);
+  await recoveryPage.goto('/POS.html');
+  await recoveryPage.locator('#mobileCartToggle').click();
+  await expect(recoveryPage.locator('#recoveryPanel')).toBeVisible();
+  await expect(recoveryPage.locator('#lines .cart-line')).toHaveCount(1);
+  await expect(recoveryPage.locator('#lines input[type=number]')).toBeDisabled();
+  await expect(recoveryPage.locator('#lines .remove')).toBeDisabled();
+  await expect(recoveryPage.locator('#catalog .product').first()).toBeDisabled();
+  await expect(recoveryPage.locator('#place')).toBeDisabled();
+  await expect(recoveryPage.locator('#hold')).toBeDisabled();
+  const before = await recoveryPage.evaluate(() => JSON.parse(localStorage.getItem('bs_pos_pending_sale_v1')));
+  expect(before.orderKey).toBe(pending.orderKey);
+  expect(before.paymentKey).toBe(pending.paymentKey);
+  expect(JSON.stringify(before)).not.toMatch(/payer|reference|evidence/i);
+  await recoveryPage.reload();
+  await recoveryPage.locator('#mobileCartToggle').click();
+  await expect(recoveryPage.locator('#recoveryPanel')).toBeVisible();
+  await expect(recoveryPage.locator('#lines input[type=number]')).toBeDisabled();
+  const recoveryLabels = [];
+  for (const lang of langs) {
+    await recoveryPage.locator('#lang').selectOption(lang);
+    await expect(recoveryPage.locator('html')).toHaveAttribute('dir', lang === 'ar' ? 'rtl' : 'ltr');
+    const title = await recoveryPage.locator('#recoveryTitle').innerText();
+    const button = await recoveryPage.locator('#restorePrevious').innerText();
+    expect(title.trim().length).toBeGreaterThan(2);
+    expect(button.trim().length).toBeGreaterThan(2);
+    recoveryLabels.push(title + '|' + button);
+  }
+  expect(new Set(recoveryLabels).size).toBe(3);
+  await recoveryPage.locator('#lang').selectOption('en');
+  await recoveryPage.locator('#restorePrevious').click();
+  await expect(recoveryPage.locator('#recoveryPanel')).toBeHidden();
+  await expect(recoveryPage.locator('#message')).toContainText('Sale complete');
+  expect(await recoveryPage.evaluate(() => localStorage.getItem('bs_pos_pending_sale_v1'))).toBeNull();
+  const stats = await recoveryPage.request.get('/__fixture__/stats').then(r => r.json());
+  expect(stats.operationLookups).toBe(initialOperationLookups + 1);
+  expect(stats.refusedMutations).toBe(0);
+  expect(errors, errors.join('\n')).toEqual([]);
+  await recoveryPage.screenshot({ path: path.join(evidence, `${testInfo.project.name}-browser-recovery-complete.png`), fullPage: true });
+  await recoveryPage.close();
+});
+
+test('home and kitchen navigation plus manager verification labels stay localized', async ({ page }, testInfo) => {
+  const errors = [];
+  const forbiddenMutations = [];
+  page.on('pageerror', e => errors.push(e.message));
+  page.on('console', msg => { if (msg.type() === 'error') errors.push(msg.text()); });
+  page.on('request', req => {
+    if (req.url().includes('/api/') && req.method() !== 'GET' &&
+        !['/api/orders/history'].some(route => new URL(req.url()).pathname === route))
+      forbiddenMutations.push(req.method() + ' ' + req.url());
+  });
+  await page.goto('/POS.html');
+  await page.locator('a[href="BabaSultan_Home.html"]').first().click();
+  await expect(page).toHaveURL(/BabaSultan_Home\.html$/);
+  await expect(page.locator('#private')).toBeVisible();
+  for (const lang of langs) {
+    await page.locator('#lang').selectOption(lang);
+    await expect(page.locator('html')).toHaveAttribute('dir', lang === 'ar' ? 'rtl' : 'ltr');
+    await expect(page.locator('a[href="POS.html"]')).toBeVisible();
+    await page.screenshot({ path: path.join(evidence, `${testInfo.project.name}-home-${lang}.png`), fullPage: true });
+  }
+  await page.locator('a[href="POS.html"]').click();
+  await expect(page.locator('#who')).toContainText('SYNTHETIC Cashier');
+  await page.locator('a[href="Kitchen_Mode.html"]').click();
+  await expect(page).toHaveURL(/Kitchen_Mode\.html$/);
+  for (const lang of langs) {
+    await page.locator('#lang').selectOption(lang);
+    await expect(page.locator('html')).toHaveAttribute('dir', lang === 'ar' ? 'rtl' : 'ltr');
+    await expect(page.locator('h1')).toBeVisible();
+    await expect(page.locator('[data-key="disabled"]')).toBeVisible();
+    await page.screenshot({ path: path.join(evidence, `${testInfo.project.name}-kitchen-mode-${lang}.png`), fullPage: true });
+  }
+  const managerPage = await page.context().newPage();
+  managerPage.on('pageerror', e => errors.push(e.message));
+  managerPage.on('console', msg => { if (msg.type() === 'error') errors.push(msg.text()); });
+  await managerPage.goto('/POS.html?uatRole=Manager');
+  await expect(managerPage.locator('#who')).toContainText('Manager');
+  await managerPage.locator('#history [role="button"]').filter({ hasText: 'G8.20-SYNTHETIC-VERIFY-ORDER-001' }).click();
+  await expect(managerPage.locator('#paymentList button')).toHaveCount(2);
+  const localizedLabels = [];
+  for (const lang of langs) {
+    await managerPage.locator('#lang').selectOption(lang);
+    await expect(managerPage.locator('html')).toHaveAttribute('dir', lang === 'ar' ? 'rtl' : 'ltr');
+    const labels = await managerPage.locator('#paymentList button').allInnerTexts();
+    expect(labels).toHaveLength(2);
+    expect(labels.every(x => x.trim().length > 2)).toBeTruthy();
+    localizedLabels.push(labels.join('|'));
+  }
+  expect(new Set(localizedLabels).size).toBe(3);
+  await managerPage.screenshot({ path: path.join(evidence, `${testInfo.project.name}-manager-payment-review-ar.png`), fullPage: true });
+  const stats = await page.request.get('/__fixture__/stats').then(r => r.json());
+  expect(stats.refusedMutations).toBe(0);
+  expect(forbiddenMutations).toEqual([]);
+  expect(errors, errors.join('\n')).toEqual([]);
+  await managerPage.close();
 });

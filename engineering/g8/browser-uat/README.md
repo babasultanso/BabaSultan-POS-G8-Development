@@ -15,7 +15,7 @@ npm test
 
 The Linux configuration runs the installed Playwright Chromium build. On Windows, the configuration selects installed Google Chrome and Microsoft Edge channels. To choose specific installed channels, set `G8_UAT_BROWSERS` to a comma-separated list (`chrome,msedge` on Windows or `chromium` where Playwright Chromium is installed).
 
-The tests save actual browser screenshots and the Playwright JSON result under `reports/evidence/g8-phase-4-automated/`. The fixture serves the current repository copy of `test/POS.html`, so record the tested Git HEAD with the run.
+The tests save actual browser screenshots and the Playwright JSON result under `reports/evidence/g8-phase-4/`. Viewport screenshots include the requested width and height in each filename. The fixture serves the current repository copy of `test/POS.html`, so record the tested Git HEAD with the run.
 
 ## Scope limits
 

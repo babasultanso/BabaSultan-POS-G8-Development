@@ -143,3 +143,82 @@ The existing files `desktop-1280-ar-before-contrast-fix.png` and `desktop-edge-a
 `git diff --check` passed before this report update. No protected source, API, database, recovery sequencing, idempotency, accounting, inventory, Excel, SyncCenter, or `clean/POS.html` file changed.
 
 **Final decision: PARTIAL; G8.20 is not ready to close.** Complete the seven real-browser viewport checks, all three languages, the remaining interactions, and both print previews with saved screenshots from the current source before acceptance. No production approval or G8.21 authorization follows from this report.
+
+---
+
+## Browser UAT completion update — 2026-12-15
+
+This addendum supersedes the earlier blocked viewport/interaction/print results above for the newly recorded run. The historical screenshots and earlier observations remain unchanged.
+
+### Git and source actually tested
+
+- Repository: `babasultanso/BabaSultan-POS-G8-Development`
+- Branch: `ui-development`
+- `git fetch origin`: completed successfully before this run.
+- `origin/ui-development` at fetch: `da53fcb30a4e81204d476b830a07133fa6e4d124`.
+- Local HEAD tested: `d2162d804ae3d6306bbb0f2a1e315aaab8540cf5` (`ui-development` was one local commit ahead of origin at test start; this preserved local commit contains the isolated browser UAT harness). No local changes were discarded or reset.
+- Browser source: `test/POS.html`, SHA-256 `5199366ECF9F232DB60C78E01F3F5F9719DD37EEB273E300E22FBF69C650AD51`; application source was not changed in this run.
+- No repository `AGENTS.md` or `engineering/g8/AGENTS.md` was present.
+
+### Execution environment
+
+The available environment was Windows local, not Codespaces. Installed real browser channels ran headless through Playwright:
+
+- Google Chrome `159.0.8154.58`
+- Microsoft Edge `159.0.4402.55`
+- Node.js `v26.15.0`; Playwright `1.66.0`
+
+Codespaces itself could not be opened: `gh codespace list` returned HTTP 403 indicating repository admin rights and the `codespace` OAuth scope are required. No permission change was attempted. The harness has Linux/Chromium run instructions in `engineering/g8/browser-uat/README.md`, but a Codespaces run remains **BLOCKED / NOT TESTED**.
+
+### Viewport matrix — all 42 browser/size/language cases PASS
+
+| CSS viewport (width × height) | Chrome | Edge |
+| --- | :---: | :---: |
+| 360 × 800 | PASS | PASS |
+| 390 × 844 | PASS | PASS |
+| 600 × 900 | PASS | PASS |
+| 768 × 1024 | PASS | PASS |
+| 1024 × 768 | PASS | PASS |
+| 1280 × 800 | PASS | PASS |
+| 1440 × 900 | PASS | PASS |
+
+Each combination checked horizontal overflow, product text/price containment and separation, touch button minimum dimensions on compact screens, product/cart ordering, desktop left/right columns, mobile cart expand/collapse, and that the fixed total bar did not cover the total or checkout button after scrolling into the reachable cart area.
+
+Arabic RTL, Somali LTR, and English LTR passed at every viewport in both browsers. Browser tests also checked translated order/payment statuses, error display, Home/Kitchen Mode links, recovery messaging, and role-gated payment verification/rejection labels. Synthetic product/category labels intentionally remain clearly identified QA fixture data; they are not restaurant items and were not translated.
+
+### Browser interactions and recovery
+
+**PASS in Chrome and Edge, synthetic fixture only:**
+
+- Page load and synthetic catalog, cashier, shift, and order history.
+- Search, category filtering, add-to-cart, quantity increase/decrease, remove, cart expand/collapse, and order type change.
+- Selecting and viewing synthetic order details, including delivered/verified and partial/recorded states.
+- Navigation POS → Home → POS → Kitchen Mode.
+- Cashier fixture did not show payment Verify/Reject controls; synthetic Manager fixture showed both labels in all three languages. The controls were not activated.
+- Real browser recovery UI: seeded only a synthetic persisted pending-sale record, confirmed it survived reload, cart quantity/remove/product/checkout controls stayed disabled, then restored an already-existing synthetic operation through the fixture's read-only operation lookup. The fixture found the matching existing order and verified synthetic payment, cleared the pending browser record, and made no order/payment write.
+- `node engineering/g8/test_transaction_ui.cjs`: **PASS**; existing synthetic recovery/idempotency regression.
+- Browser page errors and `console.error` messages: **none observed** in the passing suite.
+- No sale, payment, backend state transition, production API, database, or Excel operation was performed.
+
+### Print acceptance
+
+- Receipt print-media render and PDF generation: **PASS** in both browsers. Synthetic order ID, lines, quantities, unit prices, total, payment state, and Arabic text appeared; non-ticket POS content was hidden.
+- Kitchen ticket print-media render: **PASS** in both browsers. Synthetic ID and lines appeared; receipt total/payment section did not.
+- Manual print buttons were clicked in browser; `window.print()` was intercepted solely to record invocation while the real browser print stylesheet/PDF renderer was exercised.
+- Native operating-system print dialog: **NOT TESTED**. Physical printer: **NOT TESTED**.
+
+### Findings, corrections, and evidence
+
+- No new visual defect requiring a `test/POS.html` change was found. The test was strengthened to check the mobile summary overlap region, button target sizes, navigation, recovery, and manager-only labels.
+- `npm test` under `engineering/g8/browser-uat`: **48 passed, 0 failed, 0 skipped** (42 viewport/language cases plus interaction/print, recovery, and navigation/role-label cases in each browser).
+- JavaScript syntax validation for the fixture server, Playwright config, and browser tests: **PASS**. The existing transaction regression also executes the POS inline JavaScript.
+- `git diff --check`: **PASS** before the follow-up commit.
+- The 64 new screenshots and Playwright JSON result are in `reports/evidence/g8-phase-4/`. Two pre-existing historical screenshots remain in that folder and are excluded from the new evidence count. Examples:
+  - `chrome-360x800-ar.png`, `chrome-390x844-so.png`, `msedge-768x1024-en.png`, `msedge-1440x900-ar.png`
+  - `chrome-browser-recovery-complete.png`, `msedge-manager-payment-review-ar.png`
+  - `chrome-receipt-print-preview.png`, `msedge-kitchen-print-preview.png`
+- Full machine-readable results: `reports/evidence/g8-phase-4/playwright-results.json`.
+
+### Final gate
+
+**G8 Phase 4: PARTIAL.** Local real-browser acceptance passed for the requested viewports, languages, interactions, browser recovery UI, and print-media rendering. The request explicitly calls for execution inside Codespaces, but Codespaces access is blocked by the current GitHub authorization; native OS print dialog and physical-printer acceptance are also untested. Re-run the documented suite in Codespaces and perform device printing acceptance before changing this gate to PASS. G8.20 remains open; this result does not authorize production or G8.21.

@@ -17,7 +17,7 @@ module.exports = defineConfig({
   expect: { timeout: 7000 },
   fullyParallel: false,
   workers: 1,
-  reporter: [['list'], ['json', { outputFile: '../../../reports/evidence/g8-phase-4-automated/playwright-results.json' }]],
+  reporter: [['list'], ['json', { outputFile: '../../../reports/evidence/g8-phase-4/playwright-results.json' }]],
   outputDir: './test-results',
   use: { baseURL: 'http://127.0.0.1:4177', headless: true, viewport: { width: 1280, height: 900 }, trace: 'retain-on-failure' },
   projects: candidates.map(channel => ({ name: channel, use: { channel } })),
