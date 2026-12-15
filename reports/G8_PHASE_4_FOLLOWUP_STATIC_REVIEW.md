@@ -1,6 +1,6 @@
 # G8 Phase 4 — Follow-up Static Review
 
-**Result: RECOVERY CART LOCK PATCH COMMITTED; STATIC TEST EXECUTION AND VISUAL ACCEPTANCE REMAIN PARTIAL**
+**Result: RECOVERY CART LOCK PATCH COMMITTED AND NODE REGRESSION TEST PASS; VISUAL ACCEPTANCE REMAINS PARTIAL**
 
 ## Scope and source
 
@@ -49,7 +49,7 @@ The Somali and English variants remain present. The old corrupted Arabic questio
 
 ### F4-UI-01 — Cart remains editable while a pending sale recovery is active
 
-**Status: PATCH COMMITTED — EXECUTION PENDING**
+**Status: PATCH COMMITTED — NODE REGRESSION TEST PASS (USER-RUN EVIDENCE)**
 
 The recovery UI now disables each cart quantity input and remove button whenever `pendingSale` exists. Their event handlers also return immediately while recovery is pending, preventing stale or programmatically dispatched UI events from mutating the in-memory cart. The existing product-add buttons remain disabled as before.
 
@@ -57,7 +57,7 @@ The patch is limited to the cart rendering and its event handlers in `test/POS.h
 
 A regression assertion was added to `engineering/g8/test_transaction_ui.cjs`: after reloading with a persisted pending sale, it checks that quantity/remove controls are disabled, simulates direct handler calls, and asserts both the persisted payload and visible cart remain unchanged before recovery is resumed.
 
-**Execution status:** the updated Node test has not yet been executed in this environment. The isolated runtime cannot resolve `github.com` to retrieve a working checkout, so this commit is not represented as test-PASS. Run `node engineering/g8/test_transaction_ui.cjs` from a fresh checkout of `ui-development` and verify the result before accepting the regression fix. The patch does not clear, replace, or regenerate any pending operation key.
+**Execution status (updated 2026-12-15): PASS — user executed the test from a fresh Codespaces checkout of `ui-development`.** The user provided terminal evidence showing branch `ui-development`, HEAD `65d6160764611dc237ad8fc2fd5506afd62e494b`, clean `git status --short` (no output), and command `node engineering/g8/test_transaction_ui.cjs` returning `G8.20 POS DOM recovery PASS`. The output explicitly covers lost order response, reload restore, stable order/payment UUIDs, no duplicate records, new-sale isolation, manual-payment recovery, and exclusion of payer/evidence from localStorage. This validates the recovery-cart regression assertions in the exact commit containing the patch. It is a user-provided Codespaces execution result; this assistant did not execute the command in that Codespaces session. Browser/hardware UAT is explicitly not covered by the test output. The patch does not clear, replace, or regenerate any pending operation key.
 
 ## Browser automation availability check
 
@@ -65,3 +65,14 @@ A regression assertion was added to `engineering/g8/test_transaction_ui.cjs`: af
 - GitHub Actions query for `ui-development` returned zero workflow runs.
 - A local Chromium executable is present in the isolated review runtime, but the repository could not be cloned into that runtime because outbound DNS resolution for `github.com` failed. No local copy of the exact branch source or its synthetic server fixture was available to load.
 - Therefore no new real-browser screenshots, viewport measurements, interaction results, or print previews were produced in this follow-up. The Phase 4 browser matrix remains PARTIAL; no browser pass is claimed.
+
+
+## User-provided Codespaces regression execution evidence
+
+- Branch: `ui-development`
+- HEAD: `65d6160764611dc237ad8fc2fd5506afd62e494b`
+- Working tree: clean (the `git status --short` command returned no entries)
+- Command: `node engineering/g8/test_transaction_ui.cjs`
+- Result: **PASS** — exact terminal output: `G8.20 POS DOM recovery PASS: lost order response, reload restore, stable order/payment UUIDs, no duplicate records, new sale isolation, manual payment recovery, no payer/evidence in localStorage. Browser/hardware UAT not covered.`
+- Scope: synthetic Node/DOM recovery regression only. This confirms the recovery-cart lock assertions and transaction recovery scenarios in the tested commit. It does not satisfy real-browser viewport/language/interaction checks, print preview, or physical printer/hardware acceptance.
+- The earlier environment limitation about this assistant's isolated runtime remains true, but is superseded for test execution by the user's successful Codespaces run above.
