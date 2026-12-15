@@ -1,4 +1,4 @@
-﻿# G8 Phase 4 — Real Browser Visual Acceptance Report
+# G8 Phase 4 — Real Browser Visual Acceptance Report
 
 **Result: PARTIAL**
 
@@ -93,3 +93,53 @@ No other visual defects were accepted or ruled out; the required interaction and
 ## 9. Decision
 
 **PARTIAL — Phase 3 is not yet eligible for visual acceptance.** A real Edge page load and one desktop screenshot are evidence of a real render, but the seven requested widths, Somali and English views, interactive cart/order checks, both print previews, and post-fix screenshot remain incomplete. Complete those items in a controllable isolated browser session and add post-fix evidence before changing this result to PASS. This report does not close G8.20, approve production, or authorize G8.21.
+
+## G8.20 Browser UAT Completion Follow-up — 2026-12-15
+
+**Result: PARTIAL — G8.20 remains open.** This addendum records a second attempt against the requested source HEAD. It preserves the earlier Phase 4 report above and distinguishes prior screenshots from evidence for the current source.
+
+### Repository and source
+
+- Repository: `babasultanso/BabaSultan-POS-G8-Development`
+- Branch: `ui-development`
+- Expected/current source HEAD: `dbb214a9f6617a0bf083c85e0c172016ebf1e3b2`
+- The local branch was advanced directly to the expected upstream HEAD from a clean tree; no feature branches were merged. No application source was changed in this follow-up.
+- The five requested phase reports were reviewed, including `G8_PHASE_4_FOLLOWUP_STATIC_REVIEW.md` at the expected HEAD.
+
+### Browser and synthetic fixture
+
+- Microsoft Edge InPrivate, product version `159.0.4402.55`, opened `test/POS.html` from `http://127.0.0.1:8768/POS.html`.
+- The transient loopback fixture served synthetic cashier, catalog, and order data from memory only. It used no SQLite, workbook, restaurant data, or production API. The fixture process was stopped and its in-memory state discarded.
+- The current page rendered in Arabic RTL. The one observed desktop screenshot was `1280×672` as a browser-window image; the exact CSS viewport width was not measured. Products appeared left of the cart, and the current topbar links appeared in gold with improved contrast. This was only a visual smoke check; no durable screenshot was captured for this HEAD.
+- Chrome was not used in this follow-up. No Chrome browser test is claimed.
+- After attempting to open browser developer tools, the Edge window became minimized and the automation reported user input / foreground-window errors. A later observed navigation showed the synthetic fixture's `BabaSultan_Home.html` 404 response. No production endpoint was contacted. Browser interaction stopped when the isolated window could no longer be controlled.
+
+### Viewport matrix
+
+| CSS viewport | Result | Evidence |
+|---:|---|---|
+| 360px | BLOCKED | Not set or measured in the browser. |
+| 390px | BLOCKED | Not set or measured in the browser. |
+| 600px | BLOCKED | Not set or measured in the browser. |
+| 768px | BLOCKED | Not set or measured in the browser. |
+| 1024px | BLOCKED | Not set or measured in the browser. |
+| 1280px | PARTIAL | Current source rendered in Edge at a `1280×672` window-image resolution; exact CSS viewport, overflow metrics, cart toggle, and a saved current-HEAD screenshot are unavailable. |
+| 1440px | BLOCKED | Not set or measured in the browser. |
+
+### Language, interaction, recovery, and print
+
+- **Arabic RTL: PARTIAL** — current page loaded and displayed Arabic labels; the current topbar link contrast looked improved. No complete audit of every button, payment field, error, status, recovery message, and print label was completed.
+- **Somali LTR: BLOCKED** — not rendered in the real browser.
+- **English LTR: BLOCKED** — not rendered in the real browser.
+- Page load and synthetic catalog/history load: **PASS** in the real Edge page.
+- Search, category filtering, cart add/quantity/remove, cart open/close, order type, history selection/details, and browser recovery-cart interaction: **NOT RUN in the real browser**.
+- `node engineering/g8/test_transaction_ui.cjs`: **PASS** at HEAD `dbb214a`; it exercises synthetic recovery behavior including the cart quantity/remove lock, stable operation keys, duplicate prevention, and recovery. This is not real-browser evidence.
+- Receipt and kitchen print previews: **NOT RUN**. Physical printer: **NOT TESTED**. No print request, sale, or payment was made in this browser attempt.
+
+### Evidence and decision
+
+The existing files `desktop-1280-ar-before-contrast-fix.png` and `desktop-edge-ar-before-contrast-fix.png` are genuine earlier Edge screenshots, but they predate the contrast correction and the later recovery-cart change. They remain historical context only and are **not** evidence for the current HEAD. No new screenshot was saved in this follow-up because the browser window became unavailable before evidence capture.
+
+`git diff --check` passed before this report update. No protected source, API, database, recovery sequencing, idempotency, accounting, inventory, Excel, SyncCenter, or `clean/POS.html` file changed.
+
+**Final decision: PARTIAL; G8.20 is not ready to close.** Complete the seven real-browser viewport checks, all three languages, the remaining interactions, and both print previews with saved screenshots from the current source before acceptance. No production approval or G8.21 authorization follows from this report.
