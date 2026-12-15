@@ -143,3 +143,17 @@ The existing files `desktop-1280-ar-before-contrast-fix.png` and `desktop-edge-a
 `git diff --check` passed before this report update. No protected source, API, database, recovery sequencing, idempotency, accounting, inventory, Excel, SyncCenter, or `clean/POS.html` file changed.
 
 **Final decision: PARTIAL; G8.20 is not ready to close.** Complete the seven real-browser viewport checks, all three languages, the remaining interactions, and both print previews with saved screenshots from the current source before acceptance. No production approval or G8.21 authorization follows from this report.
+
+
+## Repository state re-check — 2026-12-15
+
+A read-only re-check after the Codespaces regression result confirmed:
+
+- Branch: `ui-development`
+- Current branch HEAD: `0ab7beb0eb0af35c152097c91233deb7cba2b5dd`
+- HEAD commit message: `Record passing G8.20 Codespaces regression rerun` (documentation-only commit; parent `b0cf2e30f38a189dad89f8775209f0fc7646f002`).
+- Current `test/POS.html` blob SHA remains `f7b5264e2ad781a9338276bee774f80d9fc57b7d`; no newer POS source change was found.
+- The current evidence directory still contains only the two historical Edge screenshots captured before the topbar contrast correction. No current-HEAD browser screenshots or print-preview evidence were found.
+- The latest user-provided Node/DOM regression PASS remains valid for commit `b0cf2e30f38a189dad89f8775209f0fc7646f002`; the subsequent `0ab7beb` commit changes the report only, not the test or POS source.
+
+**Decision unchanged: Phase 4 visual acceptance PARTIAL; G8.20 remains open.** This repository-state check does not constitute browser UAT, printer testing, production approval, or G8.21 authorization.
