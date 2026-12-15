@@ -236,3 +236,40 @@ Arabic RTL, Somali LTR, and English LTR passed at every viewport in both browser
 - Codespaces remains **NOT TESTED / BLOCKED**: `gh codespace list` still returns HTTP 403 requiring repository admin rights and the `codespace` OAuth scope. No scope or repository permissions were changed. Native OS print dialog and physical printer remain untested.
 
 **Decision remains PARTIAL.** The local real-browser gates passed again at the current committed HEAD, but the requested Codespaces environment is still inaccessible. Do not close G8.20 or start G8.21.
+
+---
+
+## Reverification after latest origin update — 2026-12-15
+
+This run supersedes earlier HEAD and browser-run references above for the checks repeated here.
+
+- Branch: `ui-development`.
+- Latest fetched `origin/ui-development` before integration: `0ab7beb0eb0af35c152097c91233deb7cba2b5dd`.
+- The local branch had three commits not on origin. They were preserved and rebased onto the fetched branch; no local commits or files were discarded.
+- Exact source/test HEAD used: `599a948b70035869a8d3a9fcceecde62f0604c14`.
+- Working tree was clean before the test run. `test/POS.html` was not modified; SHA-256: `5199366ECF9F232DB60C78E01F3F5F9719DD37EEB273E300E22FBF69C650AD51`.
+- Required prerequisite `node engineering/g8/test_transaction_ui.cjs`: **PASS** on this HEAD. Output confirmed lost-response recovery, reload restoration, stable order/payment UUIDs, duplicate prevention, independent new sale, manual payment recovery, and no payer/evidence in localStorage. It explicitly does not cover browser/hardware UAT.
+
+### Environment and browser results
+
+- Windows local development environment; Node.js `v26.15.0`; `@playwright/test` `1.66.0`.
+- Real installed browser channels, headless: Chrome `159.0.8154.58`; Microsoft Edge `159.0.4402.55`.
+- `npm test` via `npm.cmd` in `engineering/g8/browser-uat`: **48 passed, 0 failed, 0 skipped, 0 flaky** (about 64 seconds). The plain PowerShell `npm test` shim was denied by the machine's script-execution policy; no policy was changed, and the equivalent `npm.cmd test` command completed successfully.
+- 42 real browser viewport/language screenshots were refreshed for this run: seven dimensions × three languages × two browsers. PNG headers were checked against their named dimensions; all 42 matched exactly.
+- Chrome and Edge both passed every viewport: 360×800, 390×844, 600×900, 768×1024, 1024×768, 1280×800, and 1440×900. Each was run in Arabic RTL, Somali LTR, and English LTR. Assertions covered horizontal overflow, product/price text geometry, mobile versus desktop ordering, mobile cart toggle, touch-target sizing, and the fixed mobile summary versus cart controls.
+- Evidence naming pattern: `reports/evidence/g8-phase-4/{chrome|msedge}-{width}x{height}-{ar|so|en}.png`. Full browser results: `reports/evidence/g8-phase-4/playwright-results.json`.
+
+### Interactions, recovery, and printing
+
+- Synthetic-only fixture: loopback `127.0.0.1:4177`; synthetic cashier, shift, products, and orders. It uses no SQLite, Excel, restaurant data, or payment gateway. The fixture refuses order/payment/business mutations; the tested browser flows produced zero refused mutations and no production API calls.
+- **PASS in both browsers:** page load, language switch and RTL/LTR direction, search, category filter, product add, quantity change, remove, cart expand/collapse, order type selection, history selection and order details.
+- **PASS in both browsers:** pending recovery using a seeded synthetic pending record and a read-only lookup for the already-existing synthetic operation. The browser reloaded, retained and locked the cart, restored the existing operation, cleared pending browser state, and issued no order/payment mutation. This is UI recovery against the fixture, not a live/backend transaction acceptance.
+- **PASS in both browsers:** receipt and kitchen print-media render/PDF checks. Synthetic order/lines and receipt totals were checked; kitchen output excluded receipt total; non-ticket POS controls were hidden. Manual print button invocation was checked with `window.print()` intercepted for the test. Automatic printing was not added.
+- Native operating-system print dialog and physical printer: **NOT TESTED**.
+- Browser page errors and `console.error`: **none observed** in the passing suite. Playwright JSON reported 48 expected, zero unexpected, zero skipped, and no top-level errors.
+- No UI defect was demonstrated; therefore no application source fix was made. F4-UI-01 pending-recovery cart lock remains in `test/POS.html`.
+- Fixture/config/test JavaScript syntax checks and `node --check engineering/g8/test_transaction_ui.cjs`: **PASS**. The transaction regression evaluates the POS inline JavaScript. Evidence/review `git diff --check` is recorded for the final delivery commit.
+
+### Gate decision
+
+**Phase 4 remains PARTIAL.** The requested viewport, language, interaction, recovery-UI, and print-media checks passed in local Chrome and Edge with real browser engines and synthetic data. Codespaces execution, native OS print dialog, and physical-printer acceptance remain untested; the current result does not claim those tests. Do not close G8.20, authorize production, or start G8.21 on this report alone.
