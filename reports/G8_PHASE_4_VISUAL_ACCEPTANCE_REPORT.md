@@ -144,7 +144,6 @@ The existing files `desktop-1280-ar-before-contrast-fix.png` and `desktop-edge-a
 
 **Final decision: PARTIAL; G8.20 is not ready to close.** Complete the seven real-browser viewport checks, all three languages, the remaining interactions, and both print previews with saved screenshots from the current source before acceptance. No production approval or G8.21 authorization follows from this report.
 
-<<<<<<< HEAD
 ---
 
 ## Browser UAT completion update — 2026-12-15
@@ -274,9 +273,13 @@ This run supersedes earlier HEAD and browser-run references above for the checks
 ### Gate decision
 
 **Phase 4 remains PARTIAL.** The requested viewport, language, interaction, recovery-UI, and print-media checks passed in local Chrome and Edge with real browser engines and synthetic data. Codespaces execution, native OS print dialog, and physical-printer acceptance remain untested; the current result does not claim those tests. Do not close G8.20, authorize production, or start G8.21 on this report alone.
-=======
 
 ## Historical repository state re-check — before browser UAT completion
+
+This is a historical snapshot from the earlier repository state.
+Its browser-evidence statements are superseded by the later
+Browser UAT completion and reverification addenda above.
+
 
 This is a historical snapshot from the earlier repository state.
 Its browser-evidence statements are superseded by the later
@@ -292,4 +295,3 @@ A read-only re-check after the Codespaces regression result confirmed:
 - The latest user-provided Node/DOM regression PASS remains valid for commit `b0cf2e30f38a189dad89f8775209f0fc7646f002`; the subsequent `0ab7beb` commit changes the report only, not the test or POS source.
 
 **Decision unchanged: Phase 4 visual acceptance PARTIAL; G8.20 remains open.** This repository-state check does not constitute browser UAT, printer testing, production approval, or G8.21 authorization.
->>>>>>> origin/ui-development
