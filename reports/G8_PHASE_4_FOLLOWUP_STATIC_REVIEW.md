@@ -92,3 +92,16 @@ The current branch remains `ui-development`. Phase 4 visual acceptance remains *
 
 
 - Follow-up commit: `3986aa959798b065e5ada8bbc6111fe82aee0974` makes the cross-language recovery-key parity assertion compare serialized values, avoiding cross-realm array-prototype differences in the VM test harness. The test remains execution-pending on this latest commit.
+
+
+## Codespaces execution finding — desktop layout assertion
+
+The user ran the updated Node test on `ui-development` after pulling commit `bbd373e06dd947bf9923f52cb8ee88f572a61cdc`. Recovery scenarios ran through to the static contract checks, where the test failed at the desktop products-left/cart-right assertion.
+
+Review confirmed this was a **test assertion defect, not a POS layout defect**: the source correctly declares `.cart-panel{grid-column:2;grid-row:1;position:sticky;top:14px}`, while the assertion incorrectly expected the closing brace immediately after `grid-row:1`. The assertion has been corrected to accept the required declarations followed by additional CSS declarations.
+
+- Fix commit: `187ee1827f9f1cc5d28471064499c717f2c86237`
+- File changed: `engineering/g8/test_transaction_ui.cjs` only.
+- POS source `test/POS.html` was not changed.
+- The complete Node test must be rerun on this new commit. Until then, the test result is **execution pending**.
+- This fix does not establish real-browser acceptance; Phase 4 remains PARTIAL, G8.20 remains open, and G8.21 is not authorized.
