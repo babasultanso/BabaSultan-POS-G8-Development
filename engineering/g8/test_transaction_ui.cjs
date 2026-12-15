@@ -53,7 +53,7 @@ const wait=()=>new Promise(r=>setTimeout(r,25));
    for(const key of dataKeys)assert.ok(dictionaries[language].includes(key),language+' missing visible data-key translation: '+key);
  }
  const recoveryKeys=vm.runInContext("({ar:Object.keys(recoveryWords.ar),so:Object.keys(recoveryWords.so),en:Object.keys(recoveryWords.en)})",ui.ctx);
- for(const language of ['so','en'])assert.deepEqual(recoveryKeys.ar.slice().sort(),recoveryKeys[language].slice().sort(),'recovery translation keys must match for '+language);
+ for(const language of ['so','en'])assert.equal(JSON.stringify(recoveryKeys.ar.slice().sort()),JSON.stringify(recoveryKeys[language].slice().sort()),'recovery translation keys must match for '+language);
  const ids=[...html.matchAll(/\bid="([^"]+)"/g)].map(m=>m[1]);
  assert.equal(ids.length,new Set(ids).size,'HTML IDs must be unique');
  assert.ok(sourceScript.includes('i.disabled=Boolean(pendingSale)'),'cart quantity must lock during pending recovery');
