@@ -222,3 +222,17 @@ Arabic RTL, Somali LTR, and English LTR passed at every viewport in both browser
 ### Final gate
 
 **G8 Phase 4: PARTIAL.** Local real-browser acceptance passed for the requested viewports, languages, interactions, browser recovery UI, and print-media rendering. The request explicitly calls for execution inside Codespaces, but Codespaces access is blocked by the current GitHub authorization; native OS print dialog and physical-printer acceptance are also untested. Re-run the documented suite in Codespaces and perform device printing acceptance before changing this gate to PASS. G8.20 remains open; this result does not authorize production or G8.21.
+
+---
+
+## Reverification at current committed HEAD — 2026-12-15
+
+- Current source/test HEAD: `b66aed57c971439e0326f36f7399f2272496d637` on `ui-development`.
+- Latest fetched `origin/ui-development`: `da53fcb30a4e81204d476b830a07133fa6e4d124`; local branch was two commits ahead and the worktree was clean before this verification.
+- `test/POS.html` SHA-256 remains `5199366ECF9F232DB60C78E01F3F5F9719DD37EEB273E300E22FBF69C650AD51`. F4-UI-01 recovery cart lock remains in place; no application source or business logic changed.
+- Repeated `npm test` from `engineering/g8/browser-uat` at this HEAD: **48 passed, 0 failed, 0 skipped**, across the same viewport/language, interaction, recovery, navigation, and print-media cases in Chrome and Edge.
+- Repeated `node engineering/g8/test_transaction_ui.cjs`: **PASS**. `node --check` for fixture/config/browser tests and `vm.Script` parsing for the inline JavaScript in `test/POS.html`: **PASS**. `git diff --check`: **PASS** before this report update.
+- The run refreshed the 64 automated screenshots and `reports/evidence/g8-phase-4/playwright-results.json`; each viewport capture is exactly the requested CSS viewport dimensions.
+- Codespaces remains **NOT TESTED / BLOCKED**: `gh codespace list` still returns HTTP 403 requiring repository admin rights and the `codespace` OAuth scope. No scope or repository permissions were changed. Native OS print dialog and physical printer remain untested.
+
+**Decision remains PARTIAL.** The local real-browser gates passed again at the current committed HEAD, but the requested Codespaces environment is still inaccessible. Do not close G8.20 or start G8.21.
