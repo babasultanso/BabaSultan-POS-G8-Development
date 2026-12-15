@@ -89,3 +89,6 @@ A further test-only change was committed on `ui-development`:
 - These checks validate source contracts only. They do not replace the seven-width real-browser matrix, visual language review, interaction tests, print previews, or physical printer test.
 
 The current branch remains `ui-development`. Phase 4 visual acceptance remains **PARTIAL**; G8.20 remains open; no G8.21, merge, deployment, or production approval is authorized.
+
+
+- Follow-up commit: `3986aa959798b065e5ada8bbc6111fe82aee0974` makes the cross-language recovery-key parity assertion compare serialized values, avoiding cross-realm array-prototype differences in the VM test harness. The test remains execution-pending on this latest commit.
