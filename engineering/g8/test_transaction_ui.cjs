@@ -61,7 +61,7 @@ const wait=()=>new Promise(r=>setTimeout(r,25));
  assert.equal((sourceScript.match(/window\.print\(\)/g)||[]).length,1,'printing must remain behind the explicit print action');
  assert.ok(html.includes('@media(max-width:1023px)'),'tablet/mobile breakpoint must remain present');
  assert.ok(html.includes('@media(max-width:600px)'),'small-screen breakpoint must remain present');
- assert.ok(html.includes('.browse{grid-column:1;grid-row:1}')&&html.includes('.cart-panel{grid-column:2;grid-row:1}'),'desktop products-left/cart-right contract must remain present');
+ assert.ok(html.includes('.browse{grid-column:1;grid-row:1}')&&/\.cart-panel\{grid-column:2;grid-row:1;/.test(html),'desktop products-left/cart-right contract must remain present');
  assert.ok(html.includes('.browse{grid-row:1}.cart-panel{grid-row:2}'),'mobile products-first/cart-second contract must remain present');
  console.log('G8.20 POS DOM recovery PASS: lost order response, reload restore, stable order/payment UUIDs, no duplicate records, new sale isolation, manual payment recovery, no payer/evidence in localStorage. Browser/hardware UAT not covered.');
 })().catch(e=>{console.error(e);process.exitCode=1});
