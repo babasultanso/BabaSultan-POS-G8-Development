@@ -99,3 +99,17 @@ Final recorded suite result: **44 passed, 0 failed, 0 skipped**. This includes t
 | G8 Phase 4 overall | PARTIAL | Run the documented suite in Codespaces and complete any required printer/native-dialog acceptance |
 
 This report does not close G8.20, grant production approval, or authorize G8.21. The next engineering step is to run the documented portable suite in the intended Codespaces environment, preserve its result and screenshots, then schedule native print/printer acceptance separately if required.
+
+## Result reconciliation — later repeat run
+
+This report preserves the earlier standalone automated run recorded above. Its **44 passed** result and the 46 screenshots in `g8-phase-4-automated` are accurate for that run; they are not the latest suite result and should not be added to, or confused with, the later 48-case run.
+
+The later repeat run is the authoritative latest browser-suite result and is recorded in `reports/G8_PHASE_4_VISUAL_ACCEPTANCE_REPORT.md` with its matching machine-readable output at `reports/evidence/g8-phase-4/playwright-results.json`:
+
+- Latest recorded suite: **48 passed, 0 failed, 0 skipped, 0 flaky**.
+- Browser engines: installed Chrome and Microsoft Edge on the Windows local workspace.
+- Coverage: seven viewport sizes, three languages, interactions, recovery UI, and receipt/kitchen print-media rendering.
+- The corresponding evidence is in `reports/evidence/g8-phase-4/`; the separate `g8-phase-4-automated` directory remains the earlier 44-test run and is retained as historical evidence.
+- Codespaces execution, native operating-system print dialog, and physical-printer acceptance remain **NOT TESTED**.
+
+The repository's current `ui-development` HEAD at this reconciliation is `510d2cdd9d46d7e8ec32bdbbb435967d1c1f7644`. No application source change is introduced by this report reconciliation. The overall gate remains **PARTIAL**; G8.20 remains open, with no production approval and no G8.21 authorization.
