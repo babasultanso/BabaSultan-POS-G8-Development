@@ -105,3 +105,15 @@ Review confirmed this was a **test assertion defect, not a POS layout defect**: 
 - POS source `test/POS.html` was not changed.
 - The complete Node test must be rerun on this new commit. Until then, the test result is **execution pending**.
 - This fix does not establish real-browser acceptance; Phase 4 remains PARTIAL, G8.20 remains open, and G8.21 is not authorized.
+
+
+## User-provided Codespaces rerun after desktop assertion fix
+
+- Branch: `ui-development`
+- Updated branch HEAD: `b0cf2e30f38a189dad89f8775209f0fc7646f002`
+- Working tree: clean; the user ran `git status --short` and no status entries were present.
+- Command: `node engineering/g8/test_transaction_ui.cjs`
+- Result: **PASS** — exact output: `G8.20 POS DOM recovery PASS: lost order response, reload restore, stable order/payment UUIDs, no duplicate records, new sale isolation, manual payment recovery, no payer/evidence in localStorage. Browser/hardware UAT not covered.`
+- This confirms the recovery scenarios and added static UI contract assertions now pass on the branch after the desktop CSS assertion correction.
+- Scope remains synthetic Node/DOM plus source-contract checks. It does not prove real-browser rendering at the seven target widths, language appearance, interactive browser behavior, receipt/kitchen print previews, or physical printer operation.
+- Phase 4 visual acceptance remains **PARTIAL**; G8.20 remains open; G8.21, merge, deployment, and production use remain unauthorized.
