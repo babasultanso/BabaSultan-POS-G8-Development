@@ -76,3 +76,16 @@ A regression assertion was added to `engineering/g8/test_transaction_ui.cjs`: af
 - Result: **PASS** — exact terminal output: `G8.20 POS DOM recovery PASS: lost order response, reload restore, stable order/payment UUIDs, no duplicate records, new sale isolation, manual payment recovery, no payer/evidence in localStorage. Browser/hardware UAT not covered.`
 - Scope: synthetic Node/DOM recovery regression only. This confirms the recovery-cart lock assertions and transaction recovery scenarios in the tested commit. It does not satisfy real-browser viewport/language/interaction checks, print preview, or physical printer/hardware acceptance.
 - The earlier environment limitation about this assistant's isolated runtime remains true, but is superseded for test execution by the user's successful Codespaces run above.
+
+
+## Static UI contract test extension — 2026-12-15
+
+A further test-only change was committed on `ui-development`:
+
+- Commit: `2d18ff8e1b1d4a01a673604b33f8ab0206e859ae`
+- File changed: `engineering/g8/test_transaction_ui.cjs` only.
+- Added assertions for all HTML `data-key` values being present in Arabic, Somali, and English dictionaries; matching recovery-message keys across all three languages; unique HTML IDs; the pending-recovery cart lock; exactly one explicit `window.print()` invocation; and the expected desktop/mobile layout and responsive breakpoints.
+- The updated test file passed a JavaScript syntax parse during repository review. **The full Node test has not yet been executed against this new commit**, so these added assertions are committed but execution-pending.
+- These checks validate source contracts only. They do not replace the seven-width real-browser matrix, visual language review, interaction tests, print previews, or physical printer test.
+
+The current branch remains `ui-development`. Phase 4 visual acceptance remains **PARTIAL**; G8.20 remains open; no G8.21, merge, deployment, or production approval is authorized.
