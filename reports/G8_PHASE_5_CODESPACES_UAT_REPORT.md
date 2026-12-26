@@ -25,18 +25,33 @@ The JSON reporter path in its embedded configuration still names the old `g8-pha
 
 ## Limitations and open acceptance items
 - The automated run is headless Chromium only. It does not establish native print-dialog behavior or physical printer output.
+- A physical printer is not required to close the software-readiness portion of G8.20. Native browser printing must still be exercised using Chrome or Edge and **Save as PDF**, then the generated receipt and kitchen-ticket PDFs must be opened and checked for content, page size, clipping, readability and separation.
 - The run used a synthetic fixture server and synthetic test data; it is not live POS/payment acceptance.
 - The archived PNGs are historical Phase 4 carryover, not verified Phase 5 captures.
 - The original Codespaces test transcript was supplied by the user; the archive was checked for internal consistency, not independently rerun here.
-- No physical printer, paper size, printer driver, cash-drawer kick, or real receipt/kitchen-ticket output has been evidenced in this phase.
+- No physical printer, paper size, printer driver, cash-drawer kick, or real receipt/kitchen-ticket output has been evidenced in this phase. These are deferred operational/hardware checks, not software-closure blockers. They must be completed before relying on a physical printer in live restaurant operations.
+- Native print-dialog plus Save-as-PDF acceptance is **NOT YET VERIFIED** in the evidence reviewed here. Headless print-preview tests do not substitute for this check.
 
 ## Status
 - Codespaces automated Chromium UAT: **PASS (user-supplied transcript corroborated by archived JSON and log).**
 - Phase 5 evidence archive: **PARTIAL** — JSON and log are preserved; PNGs are historical Phase 4 carryover and must not be represented as new Phase 5 captures.
-- G8.20 overall closure: **NOT APPROVED** pending genuine Phase 5 visual evidence if required by the acceptance checklist, plus native print-dialog and physical-printer acceptance.
+- G8.20 software closure: **PENDING** the native Chrome/Edge print-dialog → Save as PDF check and review of both generated PDFs; genuine Phase 5 visual evidence remains pending if required by the existing acceptance checklist.
+- Physical-printer acceptance: **DEFERRED / NOT TESTED** because no physical printer is available. This is not a software failure and is not required for software-only G8.20 closure; it remains a pre-live hardware/operations check.
 - No application source changes, merge to `main`, deployment, live transactions, or Phase G8.21 work are authorized by this report.
 
 ## Repository review notes
 - Branches visible during review: `main`, `ui-development`, `g8-reliability`.
 - A root `AGENTS.md` was not found at `ui-development`; repository-specific agent instructions therefore could not be verified from that path.
 - No push-triggered GitHub Actions workflow run was returned for evidence commit `4b79ebd`. This does not invalidate the user-run Codespaces test, but no CI result is claimed.
+
+## Print acceptance procedure (no physical printer required)
+
+1. Open the POS in a supported desktop browser (Chrome or Edge) using the approved test fixture; do not use a live payment.
+2. Trigger the customer receipt from the cashier flow and choose the browser's native print dialog.
+3. Select **Save as PDF** and save the receipt as a separate PDF file.
+4. Trigger the kitchen ticket from the cashier flow and repeat, saving it as a second, separate PDF.
+5. Open both PDFs and verify: correct document identity (receipt vs. kitchen ticket), order/items/quantities, legibility, page dimensions, no clipped or missing content, no unintended blank pages, and no sensitive/internal fields on the customer receipt.
+6. Preserve the two PDFs (or redacted screenshots if PDFs cannot be committed) plus browser/version, date, test order ID, and pass/fail notes under the G8.20 evidence folder. Use synthetic test data only.
+
+**Acceptance rule:** both documents must successfully reach the native print dialog and produce readable, correctly separated PDFs. Until this is evidenced, print software acceptance remains pending. Do not claim physical printing, paper output, printer-driver compatibility, or cash-drawer behavior was tested.
+
