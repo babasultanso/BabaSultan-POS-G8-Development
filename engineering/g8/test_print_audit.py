@@ -35,6 +35,9 @@ class PrintAudit(unittest.TestCase):
         self.fails(409,lambda:self.call('POST','/api/print/log',{'order_id':self.order,'kind':'KITCHEN','outcome':'REQUESTED'},self.cash))
         preview=self.call('POST','/api/print/log',{'order_id':self.order,'kind':'KITCHEN_TEST','outcome':'REQUESTED'},self.cash)
         self.assertEqual(preview['kind'],'KITCHEN_TEST')
+        self.core.mode='clean'
+        self.fails(403,lambda:self.call('POST','/api/print/log',{'order_id':self.order,'kind':'KITCHEN_TEST','outcome':'REQUESTED'},self.cash))
+        self.core.mode='test'
         with self.core.db() as c:
             self.assertEqual(c.execute('SELECT status FROM orders WHERE id=?',(self.order,)).fetchone()[0],'PLACED')
         self.fails(400,lambda:self.call('POST','/api/print/log',{'order_id':self.order,'kind':'RECEIPT','outcome':'SUCCESS'},self.cash))
