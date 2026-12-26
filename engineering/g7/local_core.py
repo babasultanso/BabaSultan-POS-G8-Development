@@ -967,12 +967,14 @@ class Core:
                 return self.login(c, p)
             actor = self._actor(c, cookies)
             if verb == 'GET' and path == '/api/me':
-                return actor, None
+                return {**actor, 'mode': self.mode}, None
             if verb == 'POST' and path == '/api/print/log':
                 self.role(actor, 'Cashier', 'Manager', 'Owner')
                 oid, kind, outcome = (str(p.get(k, '')).strip() for k in ('order_id', 'kind', 'outcome'))
-                if kind not in ('RECEIPT', 'KITCHEN') or outcome not in ('REQUESTED', 'FAILED'):
+                if kind not in ('RECEIPT', 'KITCHEN', 'KITCHEN_TEST') or outcome not in ('REQUESTED', 'FAILED'):
                     raise Problem(400, 'Invalid print event')
+                if kind == 'KITCHEN_TEST' and self.mode != 'test':
+                    raise Problem(403, 'Test kitchen preview is available only in test mode')
                 row = c.execute('SELECT status FROM orders WHERE id=?', (oid,)).fetchone()
                 if not row or row['status'] in ('HELD', 'CANCELLED'):
                     raise Problem(409, 'Order is not available for printing')
@@ -982,6 +984,8 @@ class Core:
                     raise Problem(409, 'No print request exists to report as failed')
                 if kind == 'KITCHEN' and row['status'] not in ('KITCHEN', 'DELIVERED', 'CANCEL_REVIEW'):
                     raise Problem(409, 'Kitchen ticket requires a prepared order')
+                if kind == 'KITCHEN_TEST' and row['status'] != 'PLACED':
+                    raise Problem(409, 'Test kitchen preview requires a placed order')
                 event_id = 'BSPRT-' + secrets.token_hex(10).upper()
                 c.execute('INSERT INTO print_events VALUES (?,?,?,?,?,?)',
                           (event_id, oid, kind, outcome, actor['id'], clock()))
