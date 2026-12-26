@@ -33,6 +33,10 @@ class PrintAudit(unittest.TestCase):
         req=self.call('POST','/api/print/log',{'order_id':self.order,'kind':'RECEIPT','outcome':'REQUESTED'},self.cash)
         self.assertEqual(req['outcome'],'REQUESTED')
         self.fails(409,lambda:self.call('POST','/api/print/log',{'order_id':self.order,'kind':'KITCHEN','outcome':'REQUESTED'},self.cash))
+        preview=self.call('POST','/api/print/log',{'order_id':self.order,'kind':'KITCHEN_TEST','outcome':'REQUESTED'},self.cash)
+        self.assertEqual(preview['kind'],'KITCHEN_TEST')
+        with self.core.db() as c:
+            self.assertEqual(c.execute('SELECT status FROM orders WHERE id=?',(self.order,)).fetchone()[0],'PLACED')
         self.fails(400,lambda:self.call('POST','/api/print/log',{'order_id':self.order,'kind':'RECEIPT','outcome':'SUCCESS'},self.cash))
         self.fails(409,lambda:self.call('POST','/api/print/log',{'order_id':self.order,'kind':'KITCHEN','outcome':'FAILED'},self.manager))
         self.fails(403,lambda:self.call('POST','/api/print/log',{'order_id':self.order,'kind':'RECEIPT','outcome':'FAILED'},self.employee))
@@ -47,6 +51,6 @@ class PrintAudit(unittest.TestCase):
         c=sqlite3.connect(self.core.path)
         try: rows=c.execute('SELECT kind,outcome FROM print_events ORDER BY created,id').fetchall()
         finally: c.close()
-        self.assertEqual(rows,[('RECEIPT','REQUESTED'),('RECEIPT','FAILED'),('KITCHEN','REQUESTED')])
+        self.assertEqual(rows,[('RECEIPT','REQUESTED'),('KITCHEN_TEST','REQUESTED'),('RECEIPT','FAILED'),('KITCHEN','REQUESTED')])
 
 if __name__=='__main__':unittest.main(verbosity=2)
