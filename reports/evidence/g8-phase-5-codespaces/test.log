@@ -1,0 +1,33 @@
+
+> baba-sultan-g8-browser-uat@1.0.0 test
+> playwright test
+
+
+Running 24 tests using 1 worker
+
+  ✓   1 [chromium] › tests/pos-visual.spec.cjs:35:5 › visual 360x800px ar (2.9s)
+  ✓   2 [chromium] › tests/pos-visual.spec.cjs:35:5 › visual 360x800px so (1.8s)
+  ✓   3 [chromium] › tests/pos-visual.spec.cjs:35:5 › visual 360x800px en (1.7s)
+  ✓   4 [chromium] › tests/pos-visual.spec.cjs:35:5 › visual 390x844px ar (1.7s)
+  ✓   5 [chromium] › tests/pos-visual.spec.cjs:35:5 › visual 390x844px so (1.8s)
+  ✓   6 [chromium] › tests/pos-visual.spec.cjs:35:5 › visual 390x844px en (1.8s)
+  ✓   7 [chromium] › tests/pos-visual.spec.cjs:35:5 › visual 600x900px ar (1.7s)
+  ✓   8 [chromium] › tests/pos-visual.spec.cjs:35:5 › visual 600x900px so (1.7s)
+  ✓   9 [chromium] › tests/pos-visual.spec.cjs:35:5 › visual 600x900px en (1.7s)
+  ✓  10 [chromium] › tests/pos-visual.spec.cjs:35:5 › visual 768x1024px ar (1.5s)
+  ✓  11 [chromium] › tests/pos-visual.spec.cjs:35:5 › visual 768x1024px so (1.5s)
+  ✓  12 [chromium] › tests/pos-visual.spec.cjs:35:5 › visual 768x1024px en (1.5s)
+  ✓  13 [chromium] › tests/pos-visual.spec.cjs:35:5 › visual 1024x768px ar (469ms)
+  ✓  14 [chromium] › tests/pos-visual.spec.cjs:35:5 › visual 1024x768px so (502ms)
+  ✓  15 [chromium] › tests/pos-visual.spec.cjs:35:5 › visual 1024x768px en (429ms)
+  ✓  16 [chromium] › tests/pos-visual.spec.cjs:35:5 › visual 1280x800px ar (512ms)
+  ✓  17 [chromium] › tests/pos-visual.spec.cjs:35:5 › visual 1280x800px so (503ms)
+  ✓  18 [chromium] › tests/pos-visual.spec.cjs:35:5 › visual 1280x800px en (505ms)
+  ✓  19 [chromium] › tests/pos-visual.spec.cjs:35:5 › visual 1440x900px ar (466ms)
+  ✓  20 [chromium] › tests/pos-visual.spec.cjs:35:5 › visual 1440x900px so (524ms)
+  ✓  21 [chromium] › tests/pos-visual.spec.cjs:35:5 › visual 1440x900px en (536ms)
+  ✓  22 [chromium] › tests/pos-visual.spec.cjs:131:1 › synthetic interactions, history details, and print previews (1.4s)
+  ✓  23 [chromium] › tests/pos-visual.spec.cjs:218:1 › pending sale recovery restores the existing synthetic operation and keeps cart locked (1.2s)
+  ✓  24 [chromium] › tests/pos-visual.spec.cjs:282:1 › home and kitchen navigation plus manager verification labels stay localized (1.5s)
+
+  24 passed (31.0s)
