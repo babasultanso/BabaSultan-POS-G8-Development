@@ -1,3 +1,4 @@
+
 'use strict';
 const { test, expect } = require('@playwright/test');
 const fs = require('node:fs');
@@ -178,7 +179,7 @@ test('synthetic interactions, history details, and print previews', async ({ pag
     await expect(page.locator('#message')).not.toHaveText('Amount required');
     await expect(page.locator('#receipt')).toBeVisible();
     await expect(page.locator('#kitchenPrint')).toBeVisible();
-    await expect(page.locator('#lastPrintKind option')).toHaveCount(2);
+    await expect(page.locator('#lastPrintKind option')).toHaveCount(3);
     const buttonLabel = await page.locator('#receipt').innerText();
     expect(buttonLabel.trim().length).toBeGreaterThan(2);
   }
@@ -212,6 +213,99 @@ test('synthetic interactions, history details, and print previews', async ({ pag
   expect(forbiddenMutations, 'UI attempted a sale/payment/business mutation').toEqual([]);
   expect(stats.refusedMutations).toBe(0);
   expect(stats.printLogRequests).toBe(initialPrintLogs + 2);
+  expect(errors, errors.join('\n')).toEqual([]);
+});
+
+test('kitchen test print failure requires a preceding request', async ({ request }) => {
+  const orderId = 'G8.20-SYNTHETIC-KITCHEN-FAILURE-API-001';
+  const ordinaryOrderId = 'G8.20-SYNTHETIC-ORDER-001';
+
+  const postLog = (order_id, kind, outcome) =>
+    request.post('/api/print/log', {
+      data: { order_id, kind, outcome }
+    });
+
+  const getStats = async () =>
+    (await request.get('/__fixture__/stats')).json();
+
+  const before = await getStats();
+
+  // 1. FAILED بدون REQUESTED سابق: يجب الرفض.
+  expect((await postLog(orderId, 'KITCHEN_TEST', 'FAILED')).status()).toBe(400);
+
+  // 2. تسجيل طلب المعاينة: يجب القبول.
+  expect((await postLog(orderId, 'KITCHEN_TEST', 'REQUESTED')).status()).toBe(200);
+
+  // 3. تسجيل الفشل بعد الطلب: يجب القبول.
+  expect((await postLog(orderId, 'KITCHEN_TEST', 'FAILED')).status()).toBe(200);
+
+  // 4. تكرار FAILED: يجب الرفض.
+  expect((await postLog(orderId, 'KITCHEN_TEST', 'FAILED')).status()).toBe(400);
+
+  // 5. فشل فاتورة العميل: يجب الرفض.
+  expect((await postLog(ordinaryOrderId, 'RECEIPT', 'FAILED')).status()).toBe(400);
+
+  const after = await getStats();
+
+  expect(after.printLogRequests - before.printLogRequests).toBe(2);
+  expect(after.kitchenTestPrintLogRequests - before.kitchenTestPrintLogRequests).toBe(1);
+  expect(after.kitchenTestPrintFailureRequests - before.kitchenTestPrintFailureRequests).toBe(1);
+  expect(after.refusedMutations).toBe(before.refusedMutations);
+});
+
+test('unpaid placed order allows isolated kitchen test preview only', async ({ page }, testInfo) => {
+  const errors = [];
+  const forbiddenMutations = [];
+  const initialStats = await page.request.get('/__fixture__/stats').then(r => r.json());
+
+  page.on('pageerror', e => errors.push(e.message));
+  page.on('console', msg => { if (msg.type() === 'error') errors.push(msg.text()); });
+  page.on('request', req => {
+    if (req.url().includes('/api/') && req.method() !== 'GET' &&
+        !['/api/orders/history', '/api/print/log'].some(route => new URL(req.url()).pathname === route)) {
+      forbiddenMutations.push(req.method() + ' ' + req.url());
+    }
+  });
+
+  await page.setViewportSize({ width: 1280, height: 900 });
+  await page.addInitScript(() => {
+    window.__printCalls = 0;
+    window.print = () => { window.__printCalls++; };
+  });
+
+  await page.goto('/POS.html');
+  const orderId = 'G8.20-SYNTHETIC-KITCHEN-TEST-001';
+  const orderRow = page.locator('#history [role="button"]').filter({ hasText: orderId });
+
+  await expect(orderRow).toBeVisible();
+  await orderRow.click();
+  await expect(page.locator('#selection')).toContainText(orderId);
+  await expect(page.locator('#kitchenPreview')).toBeVisible();
+  await expect(page.locator('#kitchenPreview')).toBeEnabled();
+
+  await page.locator('#kitchenPreview').click();
+
+  const ticket = page.locator('#ticketText');
+  await expect(ticket).toContainText('KITCHEN TEST PREVIEW — NOT A PREPARATION RELEASE');
+  await expect(ticket).toContainText(orderId);
+  await expect(ticket).toContainText('SYNTHETIC QA Tea');
+  const ticketText = await ticket.innerText();
+  expect(ticketText).not.toContain('USD');
+  expect(ticketText).not.toContain('2.75');
+
+  await expect(page.locator('#lastPrintKind')).toHaveValue('KITCHEN_TEST');
+  expect(await page.evaluate(() => window.__printCalls)).toBe(1);
+
+  await page.screenshot({
+    path: path.join(evidence, `${testInfo.project.name}-kitchen-test-preview.png`),
+    fullPage: true
+  });
+
+  const finalStats = await page.request.get('/__fixture__/stats').then(r => r.json());
+  expect(finalStats.printLogRequests).toBe(initialStats.printLogRequests + 1);
+  expect(finalStats.kitchenTestPrintLogRequests).toBe(initialStats.kitchenTestPrintLogRequests + 1);
+  expect(finalStats.refusedMutations).toBe(0);
+  expect(forbiddenMutations, 'UI attempted a sale/payment/business mutation').toEqual([]);
   expect(errors, errors.join('\n')).toEqual([]);
 });
 
