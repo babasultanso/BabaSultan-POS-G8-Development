@@ -30,7 +30,28 @@ main{max-width:1680px;margin:auto;padding:22px clamp(14px,2vw,32px) 32px}.layout
 @media(max-width:1023px){main{padding-bottom:116px}.layout{grid-template-columns:minmax(0,1fr);gap:16px}.browse,.cart-panel{grid-column:1;position:static}.browse{grid-row:1}.cart-panel{grid-row:2}.cart-content{max-height:none;overflow:visible}.cart-panel.collapsed .cart-content{display:none}.cart-lines{max-height:none}.mobile-summary{position:fixed;z-index:20;inset:auto 0 0;display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:12px;padding:12px max(14px,env(safe-area-inset-left)) calc(12px + env(safe-area-inset-bottom));background:#fff;border-top:1px solid var(--line);box-shadow:0 -4px 16px #10223b18}.mobile-summary-info{min-width:0;display:grid;gap:1px}.mobile-summary-label{color:var(--muted);font-size:12px;font-weight:650}.mobile-summary-total{color:var(--navy);font-size:20px;font-weight:850;font-variant-numeric:tabular-nums}#mobileCartToggle{min-width:142px;min-height:48px}}
 @media(max-width:600px){.topbar{align-items:flex-start;flex-direction:column;gap:8px;padding:12px 16px}.topbar-tools{width:100%;justify-content:space-between}.session-strip{align-items:stretch;flex-direction:column;gap:8px;padding:10px 16px}.session-strip label{justify-content:space-between}.session-strip input,.session-strip select{flex:1;min-width:0;width:auto}.session-strip .version{margin-inline-start:0}main{padding:14px 12px 118px}.layout{gap:10px}.card{padding:14px}.catalog{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.product{min-height:156px;padding:10px;gap:7px}.picture{min-height:58px}.cart-line{align-items:flex-start;gap:8px}.cart-line-controls{gap:5px}.cart-line input{width:62px}.checkout-fields{grid-template-columns:1fr}.checkout-fields label:first-child{grid-column:auto}.cart-actions{grid-template-columns:1fr}.cart-actions button{width:100%}#mobileCartToggle{min-width:122px;padding-inline:10px}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;transition:none!important}}
+@page kitchenTest{size:80mm auto;margin:0}
 @media print{body *{visibility:hidden!important}#ticket,#ticket *{visibility:visible!important}#ticket{display:block;position:absolute;inset:0;background:#fff;color:#000;padding:15px}#ticket pre{white-space:pre-wrap;font:12pt/1.5 system-ui,Tahoma,sans-serif}}
+@media print{body.kitchen-test-print{page:kitchenTest;margin:0!important;padding:0!important}body.kitchen-test-print #ticket{display:block!important;position:absolute!important;inset:0 auto auto 0!important;width:80mm!important;box-sizing:border-box;padding:3mm!important;direction:rtl;break-inside:avoid!important;page-break-inside:avoid!important}body.kitchen-test-print #ticket pre{display:block!important;box-sizing:border-box;width:100%;margin:0;white-space:pre-wrap;overflow-wrap:anywhere;font:10pt/1.4 system-ui,Tahoma,sans-serif;direction:inherit;text-align:start}}
+@media print {
+  body.kitchen-test-print > header,
+  body.kitchen-test-print > .session-strip,
+  body.kitchen-test-print > #mobileSummary {
+    display: none !important;
+  }
+  body.kitchen-test-print > main {
+    display: block !important;
+    position: static !important;
+    height: 0 !important;
+    min-height: 0 !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    overflow: visible !important;
+  }
+  body.kitchen-test-print main > .layout {
+    display: none !important;
+  }
+}
 </style></head>
 <body>
 <header class="topbar">
@@ -107,7 +128,7 @@ async function printTicket(kitchen,testPreview=false){
  let o=selected,typeName=o.kind==='DINE_IN'?words[lang].dine:o.kind==='TAKEAWAY'?words[lang].away:o.kind==='DELIVERY'?words[lang].delivery:o.kind;
  let lines=o.lines.map(x=>x.qty+' × '+x.name+(kitchen?'':' — '+(x.price_cents/100).toFixed(2)+' USD')).join('\n');
  $('ticketText').textContent='BABA SULTAN · G8 TEST ONLY\n'+(testPreview?'KITCHEN TEST PREVIEW — NOT A PREPARATION RELEASE':kitchen?tr('ticketKitchen'):tr('ticketReceipt'))+'\n'+o.id+'\n'+o.created+'\n'+typeName+' · '+o.shift+' · '+o.cashier+'\n----------------\n'+lines+(kitchen?'':'\n----------------\n'+(o.total_cents/100).toFixed(2)+' USD\n'+tr('ticketPayment')+': '+statusLabel(o.payment_state)+'\n'+tr('ticketRemaining')+': '+(o.remaining_cents/100).toFixed(2)+' USD'+(o.payment_state==='VERIFIED'?'':'\n'+tr('ticketUnverified')))+'\n'+tr('ticketExcel');
- try{const event=await api('print/log',{order_id:o.id,kind,outcome:'REQUESTED'});lastPrint=event.id;lastPrintOrder=o.id;$('lastPrintKind').value=kind;$('printFailed').disabled=false;window.print();$('message').className='ok';$('message').textContent=tr('printOpened')}
+ try{const event=await api('print/log',{order_id:o.id,kind,outcome:'REQUESTED'});lastPrint=event.id;lastPrintOrder=o.id;$('lastPrintKind').value=kind;$('printFailed').disabled=false;if(testPreview){document.body.classList.add('kitchen-test-print');window.addEventListener('afterprint',()=>document.body.classList.remove('kitchen-test-print'),{once:true})}window.print();$('message').className='ok';$('message').textContent=tr('printOpened')}
  catch(e){try{await api('print/log',{order_id:o.id,kind,outcome:'FAILED'})}catch{}showError(e)}
 }
 let lastPrint=null,lastPrintOrder=null;async function reportPrintFailure(){if(!lastPrint||!lastPrintOrder)return;await action(async()=>{let e=await api('print/log',{order_id:lastPrintOrder,kind:$('lastPrintKind').value,outcome:'FAILED'});$('message').textContent=tr('printFailureSaved')+' · '+e.id+' · '+tr('retrySafe');lastPrint=null;lastPrintOrder=null;$('printFailed').disabled=true})}
