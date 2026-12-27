@@ -2,11 +2,11 @@
   "config": {
     "argv": [
       "C:\\Program Files\\nodejs\\node.exe",
-      "C:\\Users\\momoa\\BabaSultan_G8_GITHUB_WORKSPACE\\engineering\\g8\\browser-uat\\node_modules\\@playwright\\test\\cli.js",
+      "C:\\Users\\momoa\\Desktop\\project Baba Sultan\\BabaSultan-G8-Kitchen-Test\\engineering\\g8\\browser-uat\\node_modules\\@playwright\\test\\cli.js",
       "test"
     ],
-    "configFile": "C:\\Users\\momoa\\BabaSultan_G8_GITHUB_WORKSPACE\\engineering\\g8\\browser-uat\\playwright.config.cjs",
-    "rootDir": "C:/Users/momoa/BabaSultan_G8_GITHUB_WORKSPACE/engineering/g8/browser-uat/tests",
+    "configFile": "C:\\Users\\momoa\\Desktop\\project Baba Sultan\\BabaSultan-G8-Kitchen-Test\\engineering\\g8\\browser-uat\\playwright.config.cjs",
+    "rootDir": "C:/Users/momoa/Desktop/project Baba Sultan/BabaSultan-G8-Kitchen-Test/engineering/g8/browser-uat/tests",
     "failOnFlakyTests": false,
     "forbidOnly": false,
     "fullyParallel": false,
@@ -22,7 +22,7 @@
     "preserveOutput": "always",
     "projects": [
       {
-        "outputDir": "C:/Users/momoa/BabaSultan_G8_GITHUB_WORKSPACE/engineering/g8/browser-uat/test-results",
+        "outputDir": "C:/Users/momoa/Desktop/project Baba Sultan/BabaSultan-G8-Kitchen-Test/engineering/g8/browser-uat/test-results",
         "repeatEach": 1,
         "retries": 0,
         "metadata": {
@@ -30,7 +30,7 @@
         },
         "id": "chrome",
         "name": "chrome",
-        "testDir": "C:/Users/momoa/BabaSultan_G8_GITHUB_WORKSPACE/engineering/g8/browser-uat/tests",
+        "testDir": "C:/Users/momoa/Desktop/project Baba Sultan/BabaSultan-G8-Kitchen-Test/engineering/g8/browser-uat/tests",
         "testIgnore": [],
         "testMatch": [
           "**/*.@(spec|test).?(c|m)[jt]s?(x)"
@@ -38,7 +38,7 @@
         "timeout": 45000
       },
       {
-        "outputDir": "C:/Users/momoa/BabaSultan_G8_GITHUB_WORKSPACE/engineering/g8/browser-uat/test-results",
+        "outputDir": "C:/Users/momoa/Desktop/project Baba Sultan/BabaSultan-G8-Kitchen-Test/engineering/g8/browser-uat/test-results",
         "repeatEach": 1,
         "retries": 0,
         "metadata": {
@@ -46,7 +46,7 @@
         },
         "id": "msedge",
         "name": "msedge",
-        "testDir": "C:/Users/momoa/BabaSultan_G8_GITHUB_WORKSPACE/engineering/g8/browser-uat/tests",
+        "testDir": "C:/Users/momoa/Desktop/project Baba Sultan/BabaSultan-G8-Kitchen-Test/engineering/g8/browser-uat/tests",
         "testIgnore": [],
         "testMatch": [
           "**/*.@(spec|test).?(c|m)[jt]s?(x)"
@@ -58,15 +58,15 @@
       {
         "grep": {},
         "grepInvert": null,
-        "outputDir": "C:\\Users\\momoa\\BabaSultan_G8_GITHUB_WORKSPACE\\engineering\\g8\\browser-uat\\test-results",
+        "outputDir": "C:\\Users\\momoa\\Desktop\\project Baba Sultan\\BabaSultan-G8-Kitchen-Test\\engineering\\g8\\browser-uat\\test-results",
         "repeatEach": 1,
         "retries": 0,
         "metadata": {
           "actualWorkers": 1
         },
         "name": "chrome",
-        "testDir": "C:\\Users\\momoa\\BabaSultan_G8_GITHUB_WORKSPACE\\engineering\\g8\\browser-uat\\tests",
-        "snapshotDir": "C:\\Users\\momoa\\BabaSultan_G8_GITHUB_WORKSPACE\\engineering\\g8\\browser-uat\\tests",
+        "testDir": "C:\\Users\\momoa\\Desktop\\project Baba Sultan\\BabaSultan-G8-Kitchen-Test\\engineering\\g8\\browser-uat\\tests",
+        "snapshotDir": "C:\\Users\\momoa\\Desktop\\project Baba Sultan\\BabaSultan-G8-Kitchen-Test\\engineering\\g8\\browser-uat\\tests",
         "testIgnore": [],
         "testMatch": "**/*.@(spec|test).?(c|m)[jt]s?(x)",
         "timeout": 45000,
@@ -88,15 +88,15 @@
       {
         "grep": {},
         "grepInvert": null,
-        "outputDir": "C:\\Users\\momoa\\BabaSultan_G8_GITHUB_WORKSPACE\\engineering\\g8\\browser-uat\\test-results",
+        "outputDir": "C:\\Users\\momoa\\Desktop\\project Baba Sultan\\BabaSultan-G8-Kitchen-Test\\engineering\\g8\\browser-uat\\test-results",
         "repeatEach": 1,
         "retries": 0,
         "metadata": {
           "actualWorkers": 1
         },
         "name": "msedge",
-        "testDir": "C:\\Users\\momoa\\BabaSultan_G8_GITHUB_WORKSPACE\\engineering\\g8\\browser-uat\\tests",
-        "snapshotDir": "C:\\Users\\momoa\\BabaSultan_G8_GITHUB_WORKSPACE\\engineering\\g8\\browser-uat\\tests",
+        "testDir": "C:\\Users\\momoa\\Desktop\\project Baba Sultan\\BabaSultan-G8-Kitchen-Test\\engineering\\g8\\browser-uat\\tests",
+        "snapshotDir": "C:\\Users\\momoa\\Desktop\\project Baba Sultan\\BabaSultan-G8-Kitchen-Test\\engineering\\g8\\browser-uat\\tests",
         "testIgnore": [],
         "testMatch": "**/*.@(spec|test).?(c|m)[jt]s?(x)",
         "timeout": 45000,
@@ -141,7 +141,7 @@
     "workers": 1,
     "webServer": {
       "command": "node fixture_server.cjs",
-      "cwd": "C:\\Users\\momoa\\BabaSultan_G8_GITHUB_WORKSPACE\\engineering\\g8\\browser-uat",
+      "cwd": "C:\\Users\\momoa\\Desktop\\project Baba Sultan\\BabaSultan-G8-Kitchen-Test\\engineering\\g8\\browser-uat",
       "url": "http://127.0.0.1:4177",
       "reuseExistingServer": false,
       "timeout": 10000
@@ -170,12 +170,12 @@
                   "workerIndex": 0,
                   "parallelIndex": 0,
                   "status": "passed",
-                  "duration": 2484,
+                  "duration": 2235,
                   "errors": [],
                   "stdout": [],
                   "stderr": [],
                   "retry": 0,
-                  "startTime": "2026-12-15T05:43:11.434Z",
+                  "startTime": "2026-12-26T16:36:15.106Z",
                   "annotations": [],
                   "attachments": []
                 }
@@ -193,12 +193,12 @@
                   "workerIndex": 1,
                   "parallelIndex": 0,
                   "status": "passed",
-                  "duration": 2273,
+                  "duration": 3464,
                   "errors": [],
                   "stdout": [],
                   "stderr": [],
                   "retry": 0,
-                  "startTime": "2026-12-15T05:43:43.054Z",
+                  "startTime": "2026-12-26T16:36:55.218Z",
                   "annotations": [],
                   "attachments": []
                 }
@@ -208,7 +208,7 @@
           ],
           "id": "adf8916b37568fbbad90-fccd21e534031b21a3ac",
           "file": "pos-visual.spec.cjs",
-          "line": 35,
+          "line": 36,
           "column": 5
         },
         {
@@ -227,12 +227,12 @@
                   "workerIndex": 0,
                   "parallelIndex": 0,
                   "status": "passed",
-                  "duration": 1800,
+                  "duration": 1984,
                   "errors": [],
                   "stdout": [],
                   "stderr": [],
                   "retry": 0,
-                  "startTime": "2026-12-15T05:43:14.154Z",
+                  "startTime": "2026-12-26T16:36:17.651Z",
                   "annotations": [],
                   "attachments": []
                 }
@@ -250,12 +250,12 @@
                   "workerIndex": 1,
                   "parallelIndex": 0,
                   "status": "passed",
-                  "duration": 1834,
+                  "duration": 1952,
                   "errors": [],
                   "stdout": [],
                   "stderr": [],
                   "retry": 0,
-                  "startTime": "2026-12-15T05:43:45.679Z",
+                  "startTime": "2026-12-26T16:36:59.026Z",
                   "annotations": [],
                   "attachments": []
                 }
@@ -265,7 +265,7 @@
           ],
           "id": "adf8916b37568fbbad90-238ade1c97047c1bd481",
           "file": "pos-visual.spec.cjs",
-          "line": 35,
+          "line": 36,
           "column": 5
         },
         {
@@ -284,12 +284,12 @@
                   "workerIndex": 0,
                   "parallelIndex": 0,
                   "status": "passed",
-                  "duration": 1824,
+                  "duration": 1932,
                   "errors": [],
                   "stdout": [],
                   "stderr": [],
                   "retry": 0,
-                  "startTime": "2026-12-15T05:43:15.958Z",
+                  "startTime": "2026-12-26T16:36:19.639Z",
                   "annotations": [],
                   "attachments": []
                 }
@@ -307,12 +307,12 @@
                   "workerIndex": 1,
                   "parallelIndex": 0,
                   "status": "passed",
-                  "duration": 1765,
+                  "duration": 1882,
                   "errors": [],
                   "stdout": [],
                   "stderr": [],
                   "retry": 0,
-                  "startTime": "2026-12-15T05:43:47.516Z",
+                  "startTime": "2026-12-26T16:37:00.982Z",
                   "annotations": [],
                   "attachments": []
                 }
@@ -322,7 +322,7 @@
           ],
           "id": "adf8916b37568fbbad90-6281b72f859175259f2e",
           "file": "pos-visual.spec.cjs",
-          "line": 35,
+          "line": 36,
           "column": 5
         },
         {
@@ -341,12 +341,12 @@
                   "workerIndex": 0,
                   "parallelIndex": 0,
                   "status": "passed",
-                  "duration": 1852,
+                  "duration": 1997,
                   "errors": [],
                   "stdout": [],
                   "stderr": [],
                   "retry": 0,
-                  "startTime": "2026-12-15T05:43:17.786Z",
+                  "startTime": "2026-12-26T16:36:21.576Z",
                   "annotations": [],
                   "attachments": []
                 }
@@ -364,12 +364,12 @@
                   "workerIndex": 1,
                   "parallelIndex": 0,
                   "status": "passed",
-                  "duration": 1962,
+                  "duration": 1926,
                   "errors": [],
                   "stdout": [],
                   "stderr": [],
                   "retry": 0,
-                  "startTime": "2026-12-15T05:43:49.285Z",
+                  "startTime": "2026-12-26T16:37:02.868Z",
                   "annotations": [],
                   "attachments": []
                 }
@@ -379,7 +379,7 @@
           ],
           "id": "adf8916b37568fbbad90-049a78d176268e0fa4fd",
           "file": "pos-visual.spec.cjs",
-          "line": 35,
+          "line": 36,
           "column": 5
         },
         {
@@ -398,12 +398,12 @@
                   "workerIndex": 0,
                   "parallelIndex": 0,
                   "status": "passed",
-                  "duration": 1843,
+                  "duration": 1996,
                   "errors": [],
                   "stdout": [],
                   "stderr": [],
                   "retry": 0,
-                  "startTime": "2026-12-15T05:43:19.640Z",
+                  "startTime": "2026-12-26T16:36:23.578Z",
                   "annotations": [],
                   "attachments": []
                 }
@@ -421,12 +421,12 @@
                   "workerIndex": 1,
                   "parallelIndex": 0,
                   "status": "passed",
-                  "duration": 1875,
+                  "duration": 1972,
                   "errors": [],
                   "stdout": [],
                   "stderr": [],
                   "retry": 0,
-                  "startTime": "2026-12-15T05:43:51.250Z",
+                  "startTime": "2026-12-26T16:37:04.798Z",
                   "annotations": [],
                   "attachments": []
                 }
@@ -436,7 +436,7 @@
           ],
           "id": "adf8916b37568fbbad90-05d1077b56c73920fb5a",
           "file": "pos-visual.spec.cjs",
-          "line": 35,
+          "line": 36,
           "column": 5
         },
         {
@@ -455,12 +455,12 @@
                   "workerIndex": 0,
                   "parallelIndex": 0,
                   "status": "passed",
-                  "duration": 1857,
+                  "duration": 1960,
                   "errors": [],
                   "stdout": [],
                   "stderr": [],
                   "retry": 0,
-                  "startTime": "2026-12-15T05:43:21.487Z",
+                  "startTime": "2026-12-26T16:36:25.579Z",
                   "annotations": [],
                   "attachments": []
                 }
@@ -478,12 +478,12 @@
                   "workerIndex": 1,
                   "parallelIndex": 0,
                   "status": "passed",
-                  "duration": 1798,
+                  "duration": 1969,
                   "errors": [],
                   "stdout": [],
                   "stderr": [],
                   "retry": 0,
-                  "startTime": "2026-12-15T05:43:53.127Z",
+                  "startTime": "2026-12-26T16:37:06.774Z",
                   "annotations": [],
                   "attachments": []
                 }
@@ -493,7 +493,7 @@
           ],
           "id": "adf8916b37568fbbad90-8e2fd26c78211959b2eb",
           "file": "pos-visual.spec.cjs",
-          "line": 35,
+          "line": 36,
           "column": 5
         },
         {
@@ -512,12 +512,12 @@
                   "workerIndex": 0,
                   "parallelIndex": 0,
                   "status": "passed",
-                  "duration": 1782,
+                  "duration": 1938,
                   "errors": [],
                   "stdout": [],
                   "stderr": [],
                   "retry": 0,
-                  "startTime": "2026-12-15T05:43:23.347Z",
+                  "startTime": "2026-12-26T16:36:27.543Z",
                   "annotations": [],
                   "attachments": []
                 }
@@ -535,12 +535,12 @@
                   "workerIndex": 1,
                   "parallelIndex": 0,
                   "status": "passed",
-                  "duration": 1814,
+                  "duration": 1926,
                   "errors": [],
                   "stdout": [],
                   "stderr": [],
                   "retry": 0,
-                  "startTime": "2026-12-15T05:43:54.928Z",
+                  "startTime": "2026-12-26T16:37:08.747Z",
                   "annotations": [],
                   "attachments": []
                 }
@@ -550,7 +550,7 @@
           ],
           "id": "adf8916b37568fbbad90-2a7fd56385acc784a9cd",
           "file": "pos-visual.spec.cjs",
-          "line": 35,
+          "line": 36,
           "column": 5
         },
         {
@@ -569,12 +569,12 @@
                   "workerIndex": 0,
                   "parallelIndex": 0,
                   "status": "passed",
-                  "duration": 1802,
+                  "duration": 2125,
                   "errors": [],
                   "stdout": [],
                   "stderr": [],
                   "retry": 0,
-                  "startTime": "2026-12-15T05:43:25.132Z",
+                  "startTime": "2026-12-26T16:36:29.486Z",
                   "annotations": [],
                   "attachments": []
                 }
@@ -592,12 +592,12 @@
                   "workerIndex": 1,
                   "parallelIndex": 0,
                   "status": "passed",
-                  "duration": 1880,
+                  "duration": 1877,
                   "errors": [],
                   "stdout": [],
                   "stderr": [],
                   "retry": 0,
-                  "startTime": "2026-12-15T05:43:56.745Z",
+                  "startTime": "2026-12-26T16:37:10.678Z",
                   "annotations": [],
                   "attachments": []
                 }
@@ -607,7 +607,7 @@
           ],
           "id": "adf8916b37568fbbad90-dc1b67b92b904abb34b5",
           "file": "pos-visual.spec.cjs",
-          "line": 35,
+          "line": 36,
           "column": 5
         },
         {
@@ -626,12 +626,12 @@
                   "workerIndex": 0,
                   "parallelIndex": 0,
                   "status": "passed",
-                  "duration": 1836,
+                  "duration": 2083,
                   "errors": [],
                   "stdout": [],
                   "stderr": [],
                   "retry": 0,
-                  "startTime": "2026-12-15T05:43:26.938Z",
+                  "startTime": "2026-12-26T16:36:31.616Z",
                   "annotations": [],
                   "attachments": []
                 }
@@ -649,12 +649,12 @@
                   "workerIndex": 1,
                   "parallelIndex": 0,
                   "status": "passed",
-                  "duration": 1768,
+                  "duration": 1899,
                   "errors": [],
                   "stdout": [],
                   "stderr": [],
                   "retry": 0,
-                  "startTime": "2026-12-15T05:43:58.628Z",
+                  "startTime": "2026-12-26T16:37:12.559Z",
                   "annotations": [],
                   "attachments": []
                 }
@@ -664,7 +664,7 @@
           ],
           "id": "adf8916b37568fbbad90-201f1b3f90e5b6be3bb2",
           "file": "pos-visual.spec.cjs",
-          "line": 35,
+          "line": 36,
           "column": 5
         },
         {
@@ -683,12 +683,12 @@
                   "workerIndex": 0,
                   "parallelIndex": 0,
                   "status": "passed",
-                  "duration": 1560,
+                  "duration": 1920,
                   "errors": [],
                   "stdout": [],
                   "stderr": [],
                   "retry": 0,
-                  "startTime": "2026-12-15T05:43:28.778Z",
+                  "startTime": "2026-12-26T16:36:33.704Z",
                   "annotations": [],
                   "attachments": []
                 }
@@ -706,12 +706,12 @@
                   "workerIndex": 1,
                   "parallelIndex": 0,
                   "status": "passed",
-                  "duration": 1564,
+                  "duration": 1679,
                   "errors": [],
                   "stdout": [],
                   "stderr": [],
                   "retry": 0,
-                  "startTime": "2026-12-15T05:44:00.400Z",
+                  "startTime": "2026-12-26T16:37:14.462Z",
                   "annotations": [],
                   "attachments": []
                 }
@@ -721,7 +721,7 @@
           ],
           "id": "adf8916b37568fbbad90-e60a3a60518179c071b7",
           "file": "pos-visual.spec.cjs",
-          "line": 35,
+          "line": 36,
           "column": 5
         },
         {
@@ -740,12 +740,12 @@
                   "workerIndex": 0,
                   "parallelIndex": 0,
                   "status": "passed",
-                  "duration": 1601,
+                  "duration": 1874,
                   "errors": [],
                   "stdout": [],
                   "stderr": [],
                   "retry": 0,
-                  "startTime": "2026-12-15T05:43:30.341Z",
+                  "startTime": "2026-12-26T16:36:35.627Z",
                   "annotations": [],
                   "attachments": []
                 }
@@ -763,12 +763,12 @@
                   "workerIndex": 1,
                   "parallelIndex": 0,
                   "status": "passed",
-                  "duration": 1584,
+                  "duration": 1725,
                   "errors": [],
                   "stdout": [],
                   "stderr": [],
                   "retry": 0,
-                  "startTime": "2026-12-15T05:44:01.968Z",
+                  "startTime": "2026-12-26T16:37:16.145Z",
                   "annotations": [],
                   "attachments": []
                 }
@@ -778,7 +778,7 @@
           ],
           "id": "adf8916b37568fbbad90-8ec3b424688003f2cc07",
           "file": "pos-visual.spec.cjs",
-          "line": 35,
+          "line": 36,
           "column": 5
         },
         {
@@ -797,12 +797,12 @@
                   "workerIndex": 0,
                   "parallelIndex": 0,
                   "status": "passed",
-                  "duration": 1609,
+                  "duration": 2015,
                   "errors": [],
                   "stdout": [],
                   "stderr": [],
                   "retry": 0,
-                  "startTime": "2026-12-15T05:43:31.945Z",
+                  "startTime": "2026-12-26T16:36:37.504Z",
                   "annotations": [],
                   "attachments": []
                 }
@@ -820,12 +820,12 @@
                   "workerIndex": 1,
                   "parallelIndex": 0,
                   "status": "passed",
-                  "duration": 1554,
+                  "duration": 1621,
                   "errors": [],
                   "stdout": [],
                   "stderr": [],
                   "retry": 0,
-                  "startTime": "2026-12-15T05:44:03.555Z",
+                  "startTime": "2026-12-26T16:37:17.873Z",
                   "annotations": [],
                   "attachments": []
                 }
@@ -835,7 +835,7 @@
           ],
           "id": "adf8916b37568fbbad90-4004f12e8c8d24b82190",
           "file": "pos-visual.spec.cjs",
-          "line": 35,
+          "line": 36,
           "column": 5
         },
         {
@@ -854,12 +854,12 @@
                   "workerIndex": 0,
                   "parallelIndex": 0,
                   "status": "passed",
-                  "duration": 503,
+                  "duration": 860,
                   "errors": [],
                   "stdout": [],
                   "stderr": [],
                   "retry": 0,
-                  "startTime": "2026-12-15T05:43:33.558Z",
+                  "startTime": "2026-12-26T16:36:39.522Z",
                   "annotations": [],
                   "attachments": []
                 }
@@ -877,12 +877,12 @@
                   "workerIndex": 1,
                   "parallelIndex": 0,
                   "status": "passed",
-                  "duration": 517,
+                  "duration": 660,
                   "errors": [],
                   "stdout": [],
                   "stderr": [],
                   "retry": 0,
-                  "startTime": "2026-12-15T05:44:05.111Z",
+                  "startTime": "2026-12-26T16:37:19.498Z",
                   "annotations": [],
                   "attachments": []
                 }
@@ -892,7 +892,7 @@
           ],
           "id": "adf8916b37568fbbad90-d584bec35277118e887a",
           "file": "pos-visual.spec.cjs",
-          "line": 35,
+          "line": 36,
           "column": 5
         },
         {
@@ -911,12 +911,12 @@
                   "workerIndex": 0,
                   "parallelIndex": 0,
                   "status": "passed",
-                  "duration": 517,
+                  "duration": 779,
                   "errors": [],
                   "stdout": [],
                   "stderr": [],
                   "retry": 0,
-                  "startTime": "2026-12-15T05:43:34.063Z",
+                  "startTime": "2026-12-26T16:36:40.386Z",
                   "annotations": [],
                   "attachments": []
                 }
@@ -934,12 +934,12 @@
                   "workerIndex": 1,
                   "parallelIndex": 0,
                   "status": "passed",
-                  "duration": 476,
+                  "duration": 654,
                   "errors": [],
                   "stdout": [],
                   "stderr": [],
                   "retry": 0,
-                  "startTime": "2026-12-15T05:44:05.631Z",
+                  "startTime": "2026-12-26T16:37:20.165Z",
                   "annotations": [],
                   "attachments": []
                 }
@@ -949,7 +949,7 @@
           ],
           "id": "adf8916b37568fbbad90-4ef9c059dd0b2d03c58b",
           "file": "pos-visual.spec.cjs",
-          "line": 35,
+          "line": 36,
           "column": 5
         },
         {
@@ -968,12 +968,12 @@
                   "workerIndex": 0,
                   "parallelIndex": 0,
                   "status": "passed",
-                  "duration": 496,
+                  "duration": 820,
                   "errors": [],
                   "stdout": [],
                   "stderr": [],
                   "retry": 0,
-                  "startTime": "2026-12-15T05:43:34.583Z",
+                  "startTime": "2026-12-26T16:36:41.168Z",
                   "annotations": [],
                   "attachments": []
                 }
@@ -991,12 +991,12 @@
                   "workerIndex": 1,
                   "parallelIndex": 0,
                   "status": "passed",
-                  "duration": 511,
+                  "duration": 637,
                   "errors": [],
                   "stdout": [],
                   "stderr": [],
                   "retry": 0,
-                  "startTime": "2026-12-15T05:44:06.110Z",
+                  "startTime": "2026-12-26T16:37:20.822Z",
                   "annotations": [],
                   "attachments": []
                 }
@@ -1006,7 +1006,7 @@
           ],
           "id": "adf8916b37568fbbad90-094ac38da830103a5512",
           "file": "pos-visual.spec.cjs",
-          "line": 35,
+          "line": 36,
           "column": 5
         },
         {
@@ -1025,12 +1025,12 @@
                   "workerIndex": 0,
                   "parallelIndex": 0,
                   "status": "passed",
-                  "duration": 501,
+                  "duration": 897,
                   "errors": [],
                   "stdout": [],
                   "stderr": [],
                   "retry": 0,
-                  "startTime": "2026-12-15T05:43:35.082Z",
+                  "startTime": "2026-12-26T16:36:41.992Z",
                   "annotations": [],
                   "attachments": []
                 }
@@ -1048,12 +1048,12 @@
                   "workerIndex": 1,
                   "parallelIndex": 0,
                   "status": "passed",
-                  "duration": 506,
+                  "duration": 650,
                   "errors": [],
                   "stdout": [],
                   "stderr": [],
                   "retry": 0,
-                  "startTime": "2026-12-15T05:44:06.624Z",
+                  "startTime": "2026-12-26T16:37:21.462Z",
                   "annotations": [],
                   "attachments": []
                 }
@@ -1063,7 +1063,7 @@
           ],
           "id": "adf8916b37568fbbad90-e135127dd9779f6fff63",
           "file": "pos-visual.spec.cjs",
-          "line": 35,
+          "line": 36,
           "column": 5
         },
         {
@@ -1082,12 +1082,12 @@
                   "workerIndex": 0,
                   "parallelIndex": 0,
                   "status": "passed",
-                  "duration": 531,
+                  "duration": 830,
                   "errors": [],
                   "stdout": [],
                   "stderr": [],
                   "retry": 0,
-                  "startTime": "2026-12-15T05:43:35.586Z",
+                  "startTime": "2026-12-26T16:36:42.892Z",
                   "annotations": [],
                   "attachments": []
                 }
@@ -1105,12 +1105,12 @@
                   "workerIndex": 1,
                   "parallelIndex": 0,
                   "status": "passed",
-                  "duration": 503,
+                  "duration": 612,
                   "errors": [],
                   "stdout": [],
                   "stderr": [],
                   "retry": 0,
-                  "startTime": "2026-12-15T05:44:07.131Z",
+                  "startTime": "2026-12-26T16:37:22.116Z",
                   "annotations": [],
                   "attachments": []
                 }
@@ -1120,7 +1120,7 @@
           ],
           "id": "adf8916b37568fbbad90-8db9ea1da83a759907c0",
           "file": "pos-visual.spec.cjs",
-          "line": 35,
+          "line": 36,
           "column": 5
         },
         {
@@ -1139,12 +1139,12 @@
                   "workerIndex": 0,
                   "parallelIndex": 0,
                   "status": "passed",
-                  "duration": 497,
+                  "duration": 962,
                   "errors": [],
                   "stdout": [],
                   "stderr": [],
                   "retry": 0,
-                  "startTime": "2026-12-15T05:43:36.119Z",
+                  "startTime": "2026-12-26T16:36:43.725Z",
                   "annotations": [],
                   "attachments": []
                 }
@@ -1162,12 +1162,12 @@
                   "workerIndex": 1,
                   "parallelIndex": 0,
                   "status": "passed",
-                  "duration": 493,
+                  "duration": 616,
                   "errors": [],
                   "stdout": [],
                   "stderr": [],
                   "retry": 0,
-                  "startTime": "2026-12-15T05:44:07.637Z",
+                  "startTime": "2026-12-26T16:37:22.731Z",
                   "annotations": [],
                   "attachments": []
                 }
@@ -1177,7 +1177,7 @@
           ],
           "id": "adf8916b37568fbbad90-fc8d5dbbe25a11e5c61f",
           "file": "pos-visual.spec.cjs",
-          "line": 35,
+          "line": 36,
           "column": 5
         },
         {
@@ -1196,12 +1196,12 @@
                   "workerIndex": 0,
                   "parallelIndex": 0,
                   "status": "passed",
-                  "duration": 561,
+                  "duration": 960,
                   "errors": [],
                   "stdout": [],
                   "stderr": [],
                   "retry": 0,
-                  "startTime": "2026-12-15T05:43:36.619Z",
+                  "startTime": "2026-12-26T16:36:44.691Z",
                   "annotations": [],
                   "attachments": []
                 }
@@ -1219,12 +1219,12 @@
                   "workerIndex": 1,
                   "parallelIndex": 0,
                   "status": "passed",
-                  "duration": 528,
+                  "duration": 678,
                   "errors": [],
                   "stdout": [],
                   "stderr": [],
                   "retry": 0,
-                  "startTime": "2026-12-15T05:44:08.133Z",
+                  "startTime": "2026-12-26T16:37:23.350Z",
                   "annotations": [],
                   "attachments": []
                 }
@@ -1234,7 +1234,7 @@
           ],
           "id": "adf8916b37568fbbad90-188a6b6a9431edab4129",
           "file": "pos-visual.spec.cjs",
-          "line": 35,
+          "line": 36,
           "column": 5
         },
         {
@@ -1253,12 +1253,12 @@
                   "workerIndex": 0,
                   "parallelIndex": 0,
                   "status": "passed",
-                  "duration": 536,
+                  "duration": 987,
                   "errors": [],
                   "stdout": [],
                   "stderr": [],
                   "retry": 0,
-                  "startTime": "2026-12-15T05:43:37.183Z",
+                  "startTime": "2026-12-26T16:36:45.656Z",
                   "annotations": [],
                   "attachments": []
                 }
@@ -1276,12 +1276,12 @@
                   "workerIndex": 1,
                   "parallelIndex": 0,
                   "status": "passed",
-                  "duration": 540,
+                  "duration": 656,
                   "errors": [],
                   "stdout": [],
                   "stderr": [],
                   "retry": 0,
-                  "startTime": "2026-12-15T05:44:08.664Z",
+                  "startTime": "2026-12-26T16:37:24.031Z",
                   "annotations": [],
                   "attachments": []
                 }
@@ -1291,7 +1291,7 @@
           ],
           "id": "adf8916b37568fbbad90-3f516e6128a7f14897fd",
           "file": "pos-visual.spec.cjs",
-          "line": 35,
+          "line": 36,
           "column": 5
         },
         {
@@ -1310,12 +1310,12 @@
                   "workerIndex": 0,
                   "parallelIndex": 0,
                   "status": "passed",
-                  "duration": 512,
+                  "duration": 925,
                   "errors": [],
                   "stdout": [],
                   "stderr": [],
                   "retry": 0,
-                  "startTime": "2026-12-15T05:43:37.721Z",
+                  "startTime": "2026-12-26T16:36:46.647Z",
                   "annotations": [],
                   "attachments": []
                 }
@@ -1333,12 +1333,12 @@
                   "workerIndex": 1,
                   "parallelIndex": 0,
                   "status": "passed",
-                  "duration": 504,
+                  "duration": 660,
                   "errors": [],
                   "stdout": [],
                   "stderr": [],
                   "retry": 0,
-                  "startTime": "2026-12-15T05:44:09.206Z",
+                  "startTime": "2026-12-26T16:37:24.690Z",
                   "annotations": [],
                   "attachments": []
                 }
@@ -1348,7 +1348,7 @@
           ],
           "id": "adf8916b37568fbbad90-facd8ee033a04ca40aa0",
           "file": "pos-visual.spec.cjs",
-          "line": 35,
+          "line": 36,
           "column": 5
         },
         {
@@ -1367,12 +1367,12 @@
                   "workerIndex": 0,
                   "parallelIndex": 0,
                   "status": "passed",
-                  "duration": 1418,
+                  "duration": 2357,
                   "errors": [],
                   "stdout": [],
                   "stderr": [],
                   "retry": 0,
-                  "startTime": "2026-12-15T05:43:38.237Z",
+                  "startTime": "2026-12-26T16:36:47.575Z",
                   "annotations": [],
                   "attachments": []
                 }
@@ -1390,12 +1390,12 @@
                   "workerIndex": 1,
                   "parallelIndex": 0,
                   "status": "passed",
-                  "duration": 1377,
+                  "duration": 1754,
                   "errors": [],
                   "stdout": [],
                   "stderr": [],
                   "retry": 0,
-                  "startTime": "2026-12-15T05:44:09.713Z",
+                  "startTime": "2026-12-26T16:37:25.352Z",
                   "annotations": [],
                   "attachments": []
                 }
@@ -1405,7 +1405,121 @@
           ],
           "id": "adf8916b37568fbbad90-a7799d45fc70304a900b",
           "file": "pos-visual.spec.cjs",
-          "line": 131,
+          "line": 132,
+          "column": 1
+        },
+        {
+          "title": "kitchen test print failure requires a preceding request",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 45000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "chrome",
+              "projectName": "chrome",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 280,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-26T16:36:49.940Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            },
+            {
+              "timeout": 45000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "msedge",
+              "projectName": "msedge",
+              "results": [
+                {
+                  "workerIndex": 1,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 235,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-26T16:37:27.109Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "adf8916b37568fbbad90-3503dc3dbd07ed368bb4",
+          "file": "pos-visual.spec.cjs",
+          "line": 219,
+          "column": 1
+        },
+        {
+          "title": "unpaid placed order allows isolated kitchen test preview only",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 45000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "chrome",
+              "projectName": "chrome",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 840,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-26T16:36:50.225Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            },
+            {
+              "timeout": 45000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "msedge",
+              "projectName": "msedge",
+              "results": [
+                {
+                  "workerIndex": 1,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 634,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-26T16:37:27.348Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "adf8916b37568fbbad90-e1d7c2e121a655475753",
+          "file": "pos-visual.spec.cjs",
+          "line": 256,
           "column": 1
         },
         {
@@ -1424,12 +1538,12 @@
                   "workerIndex": 0,
                   "parallelIndex": 0,
                   "status": "passed",
-                  "duration": 1244,
+                  "duration": 1487,
                   "errors": [],
                   "stdout": [],
                   "stderr": [],
                   "retry": 0,
-                  "startTime": "2026-12-15T05:43:39.658Z",
+                  "startTime": "2026-12-26T16:36:51.067Z",
                   "annotations": [],
                   "attachments": []
                 }
@@ -1447,12 +1561,12 @@
                   "workerIndex": 1,
                   "parallelIndex": 0,
                   "status": "passed",
-                  "duration": 1259,
+                  "duration": 1518,
                   "errors": [],
                   "stdout": [],
                   "stderr": [],
                   "retry": 0,
-                  "startTime": "2026-12-15T05:44:11.093Z",
+                  "startTime": "2026-12-26T16:37:27.985Z",
                   "annotations": [],
                   "attachments": []
                 }
@@ -1462,7 +1576,7 @@
           ],
           "id": "adf8916b37568fbbad90-1207600c3cfc77bfaf8f",
           "file": "pos-visual.spec.cjs",
-          "line": 218,
+          "line": 312,
           "column": 1
         },
         {
@@ -1481,12 +1595,12 @@
                   "workerIndex": 0,
                   "parallelIndex": 0,
                   "status": "passed",
-                  "duration": 1558,
+                  "duration": 1897,
                   "errors": [],
                   "stdout": [],
                   "stderr": [],
                   "retry": 0,
-                  "startTime": "2026-12-15T05:43:40.906Z",
+                  "startTime": "2026-12-26T16:36:52.558Z",
                   "annotations": [],
                   "attachments": []
                 }
@@ -1504,12 +1618,12 @@
                   "workerIndex": 1,
                   "parallelIndex": 0,
                   "status": "passed",
-                  "duration": 1695,
+                  "duration": 1924,
                   "errors": [],
                   "stdout": [],
                   "stderr": [],
                   "retry": 0,
-                  "startTime": "2026-12-15T05:44:12.355Z",
+                  "startTime": "2026-12-26T16:37:29.506Z",
                   "annotations": [],
                   "attachments": []
                 }
@@ -1519,7 +1633,7 @@
           ],
           "id": "adf8916b37568fbbad90-4afc8c102425af2c43b9",
           "file": "pos-visual.spec.cjs",
-          "line": 282,
+          "line": 376,
           "column": 1
         }
       ]
@@ -1527,9 +1641,9 @@
   ],
   "errors": [],
   "stats": {
-    "startTime": "2026-12-15T05:43:10.929Z",
-    "duration": 64030.502,
-    "expected": 48,
+    "startTime": "2026-12-26T16:36:14.361Z",
+    "duration": 77960.61,
+    "expected": 52,
     "skipped": 0,
     "unexpected": 0,
     "flaky": 0
