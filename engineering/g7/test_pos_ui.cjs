@@ -11,7 +11,7 @@ const product={sku:'MANGO-JUICE',name:'Mango',category:'Drinks',price_cents:300}
 const report={orders:[],total_count:0,gross_cents:0,verified_cents:0,cancelled_count:0,has_more:false};
 async function fetch(url,opts={}){
   const payload=opts.body?JSON.parse(opts.body):null;requests.push({url,payload});let body;
-  if(url==='/api/me')body={id:'CASH',name:'Synthetic cashier',role:'Cashier'};
+  if(url==='/api/me')body={id:'CASH',name:'Synthetic cashier',role:'Cashier',mode:'test'};
   else if(url==='/api/catalog')body={products:[product],catalog_hash:'CAT'};
   else if(url==='/api/pos/methods')body={methods:['Cash','EVC Plus']};
   else if(url==='/api/orders/history')body={...report,orders:[...orders]};
@@ -41,6 +41,9 @@ vm.runInContext(script,ctx,{filename:'POS.html'});
   assert.equal(printed,1);assert.ok(requests.some(r=>r.url==='/api/print/log'&&r.payload.outcome==='REQUESTED'));
   assert.equal(get('printFailed').disabled,false);
   await get('printFailed').onclick();assert.ok(requests.some(r=>r.url==='/api/print/log'&&r.payload.outcome==='FAILED'));
+  assert.equal(get('kitchenPreview').disabled,false);await get('kitchenPreview').onclick();
+  assert.equal(printed,2);assert.equal(orders[0].status,'PLACED');
+  assert.ok(requests.some(r=>r.url==='/api/print/log'&&r.payload.kind==='KITCHEN_TEST'&&r.payload.outcome==='REQUESTED'));
   vm.runInContext("selected.status='KITCHEN';renderSelection()",ctx);assert.equal(get('kitchenPrint').disabled,false);
-  console.log('POS DOM stub PASS: cart checkout, idempotency keys, pending payment guard, kitchen guard, print request/failure audit (not browser acceptance)');
+  console.log('POS DOM stub PASS: cart checkout, idempotency keys, pending payment guard, production kitchen guard, test-only unpaid kitchen preview, print request/failure audit (not browser acceptance)');
 })().catch(e=>{console.error(e);process.exitCode=1});
